@@ -32,6 +32,10 @@ A pair of unit cubes with disjoint interiors has a separating coordinate with or
 
 A second sufficient condition replaces the fixed workspace by a connected cluster at every switch. If each pair of neighbouring anchors in a connected spanning graph lies within a constant range R, rounding increases R by only a constant. Root at the box, encode a depth-first tour of a spanning tree by at most 2N bounded integer offsets, and record a type at each first visit. This uses O(N) bits even if the cluster is long and thin. More generally the same proof works with **total** Manhattan length O(N) of a connecting tree: encode unit directions and mark visits. This is a sufficient condition on one route. It has not been proved here that every puzzle has such a route.
 
+## Uniform clearance in unlimited space
+
+[A stronger argument](CLEARANCE.md) gives an exponential bound for a fixed catalogue whenever some simultaneous solution maintains a fixed positive distance between bodies. It allows rotation and removes the workspace and connected-cluster hypotheses. It also applies to the cost after a uniform inward offset of the moving pieces, by following the original solution with the smaller solids.
+
 ## A version for rotation and uniform tolerance
 
 Inside a padded O(N)-cell workspace, suppose there is a common resolution such that two legal switch states falling in the same position and orientation bins, modulo permutations of equal pieces, can be connected in at most P(N) one-piece steps. Assume O(1) orientation bins per anchor and a bounded number of anchors per cell, as for fixed bounded solids with positive inradius. There are at most c^N bin patterns. Jump from the first to the last occurrence of each successive pattern, then keep the step to the next pattern. This gives at most (P(N)+1)c^N steps. The jump only needs to exist between poses on the given path.
