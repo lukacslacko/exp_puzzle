@@ -49,7 +49,7 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 
 [The squaring gate](THEORY.md) is a proposed exact-geometry construction using a fixed catalogue, including the housing. With **N total pieces** it forces at least 2^(2^(N−4) − 1) steps. It uses rapidly shrinking clearances. The [six-piece animation](https://lukacslacko.github.io/exp_puzzle/gate.html) shows an explicit path, a magnified view of the tooth and the effect of adding levels. It is not a print recommendation.
 
-[Uniform clearance](CLEARANCE.md) gives a proposed singly exponential upper bound with a fixed catalogue, arbitrary rotations and unlimited workspace, provided some solution has a fixed positive buffer. It applies to uniform insets of nominally solvable puzzles.
+[Uniform clearance](CLEARANCE.md) gives a proposed singly exponential upper bound with a fixed catalogue, arbitrary rotations and unlimited workspace, provided some solution has a fixed positive buffer. It applies to uniform insets of nominally solvable puzzles. [Try the spacing and group-motion diagrams](https://lukacslacko.github.io/exp_puzzle/clearance.html).
 
 [Bounds](BOUNDS.md) covers grid translations, uniform tolerance, workspace size and far-away endpoints. [References](REFERENCES.md) distinguishes published tile-swap counts from one-body disassembly and identifies related mechanisms. No claim of historical priority is made.
 
@@ -77,6 +77,6 @@ python tests/play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/stride.py`, `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
 The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

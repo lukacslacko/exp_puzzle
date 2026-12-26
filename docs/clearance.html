@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Position and clearance · Exponential puzzles</title>
+<meta name="description" content="How many distinguishable positions does a puzzle need? Move groups in short turns and see the effect of a fixed clearance.">
+<link rel="stylesheet" href="style.css">
+<style>
+article{max-width:855px;padding:2rem 0}article p{font-size:1.16rem}
+h1{font-size:clamp(2.6rem,6.6vw,5.2rem)}
+figure{background:#e8ede6;border-radius:12px;padding:clamp(18px,3vw,30px);min-width:0}
+figure svg{width:100%;display:block}
+#min{font:2.6rem/1.1 Georgia,serif;color:#b14227;white-space:nowrap}
+#ticks{margin-top:.7rem}
+#sample{margin:1rem 0 0}
+#poses{font-variant-numeric:tabular-nums}
+#pieces{font:1.2rem Georgia,serif}
+.calc{font:1.5rem/1.3 Georgia,serif}
+#pack{padding:1.6rem;background:var(--ink);color:var(--paper);border-radius:12px}
+#pack .small{color:#d7e2dd}
+#pack .controls{gap:7px}
+#pack input{accent-color:#ffc35c}
+#pack button{font-size:13px;min-width:38px;min-height:38px;padding:6px 9px}
+#pack button:hover{border-color:white}
+#pack figcaption{margin-top:16px}
+#pack .swatch{color:#ffc35c}
+#drawing{margin:.5rem 0}
+#clusters{grid-template-columns:1fr 1.33fr}
+#poses,#clusters{gap:4%}
+@media(max-width:800px){#clusters{grid-template-columns:1fr}#pack{padding:1rem}#pack .controls{gap:5px}#poses,#clusters{gap:1.3rem}}
+</style></head>
+<body>
+<header><a href="./">Exponential puzzles</a><nav><a href="stride.html">Two shuttles</a><a href="scale.html">Open frames</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CLEARANCE.md">Full proof ↗</a></nav></header>
+<main>
+<article><div class="kicker">Step counts &nbsp; / &nbsp; Proposed bounds</div>
+<h1>How close must two positions be?</h1>
+<p>Along a shortest solution, no complete arrangement can repeat. If it did, you could skip the loop. Count the positions when one piece stops and the next begins.</p></article>
+<section class="split" id="poses">
+<div><div class="kicker">01 &nbsp; / &nbsp; A fixed stroke</div>
+<h2>Count the visits</h2>
+<p>If piece <i>i</i> visits <i>B</i><sub>i</sub> distinct poses, the possible arrangements are at most the product of those counts. A shortest path with <i>S</i> steps has <i>S</i> + 1 arrangements.</p>
+<div class="calc">S + 1 ≤ B₁ × B₂ × … × Bₙ</div>
+<p>For at least 2<sup>n²</sup> arrangements, one of the <i>n</i> moving pieces must visit at least 2<sup>n</sup> poses. On a fixed straight guide, some two are close. They can occur many turns apart.</p>
+<p class="small">This spacing estimate is for sliders. A freely rotating rigid body has up to six continuous pose coordinates, so it has more ways to separate nearby states.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/BOUNDS.md#do-many-states-force-small-moves">Read the counting argument ↗</a>
+</div>
+<figure><label for="n">Moving sliders &nbsp; <b id="pieces"></b></label><input id="n" type="range" min="2" max="18" value="6">
+<div class="small" id="visits"></div>
+<svg id="ticks" viewBox="0 0 438 109" role="img" aria-label="Evenly spaced positions filling a 48 millimetre stroke"></svg>
+<p>On a 48 mm guide, two positions must be at most</p>
+<b id="min"></b> apart.
+<figcaption id="sample"></figcaption>
+</figure>
+</section>
+<section class="split" id="clusters">
+<div>
+<div class="kicker">02 &nbsp; / &nbsp; Unlimited space</div>
+<h2>What if the pieces travel further?</h2>
+<p>Suppose a solution always keeps a fixed gap between separate solids. Even in unlimited space, a fixed catalogue then admits a solution of at most <i>C</i><sup>N</sup> one-piece steps. The constant depends on the catalogue and gap.</p>
+<p>To count arrangements, bring a group toward the fixed piece. Stop as soon as it comes within a set distance of another group. The buffer lets you do this with short moves, one piece at a time.</p>
+<p>Once all centres are connected, record the shape, orientation and small grid offset from each parent. A bounded number of choices per edge gives an exponential number of descriptions.</p>
+</div>
+<figure id="pack">
+<div class="row"><b id="groups"></b><span class="small" id="status"></span></div>
+<svg viewBox="0 0 530 285" id="drawing" role="img" aria-label="Eight bodies forming three groups. One group at a time approaches the fixed dark body."></svg>
+<input type="range" min="0" value="0" id="time" aria-label="Single-piece move">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button><button id="play">Play</button><button id="next" aria-label="Next step">→</button><button id="join">Join next group</button>
+</div>
+<figcaption class="small"><span class="swatch">The gold ring</span> marks the next mover. Lines join centres within five radii in both coordinates. This planar example uses the same rule as the 3D proof.</figcaption>
+</figure>
+</section>
+<section class="split"><div><div class="kicker">03 &nbsp; / &nbsp; Two shortcuts</div>
+<h2>Why counting works</h2>
+<p>Two compacted states with the same description can be joined in short turns. Compact the first, make the small adjustments, then undo the second compaction. This skips the intervening part of the solution.</p></div>
+<div><p>If one coordinate span gets too long, a large empty slab separates two groups. Each can be solved independently because deleting the other group only frees space. Move the groups far enough apart first.</p>
+<p>This still works if the original solution moves several bodies together. The resulting shorter solution moves one at a time.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CLEARANCE.md">Full argument and quantitative bound ↗</a></div>
+</section>
+<section class="math split">
+<div><div class="kicker">04 &nbsp; / &nbsp; Tolerances</div><h2>Remove a thin layer</h2>
+<p>Exact contact at the start usually rules out a positive gap. Instead take any solvable assembly and remove a uniform layer of thickness ε from each moving piece. Follow the old motion with the smaller pieces. It now has a clearance buffer.</p>
+<p>For a fixed catalogue and fixed ε, the bound applies to the smaller pieces at those starting poses. The starting freedom may increase.</p></div>
+<div>
+<p>To retain 2<sup>αN²</sup> steps even after such an inset, the required ratio of part radius to inset has to grow at least exponentially in <i>N</i>.</p>
+<p>This tests one particular change in geometry. Printer errors can go in either direction and a mechanical fit can include deliberate contact.</p>
+<div class="actions"><a href="stride.html#compare-section">Shrinking gaps →</a><a href="scale.html#numbers">Longer tracks →</a></div>
+</div>
+</section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/docs/clearance.js">Diagram calculations ↗</a></footer>
+<script src="clearance.js"></script></body></html>
