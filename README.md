@@ -13,3 +13,7 @@ We distinguish the ideal contact geometry, a graph of allowed motions, and a pri
 ## Designs
 
 [Crossed plates](CROSS.md) uses one repeated plate and one fixed stand. Includes printable STL pairs, assembly notes, proof and computational checks. Experimental fits, untested on a printer.
+
+[Squaring gate](THEORY.md) is a proposed exact-solid construction with a fixed set of shapes and a doubly exponential lower bound. It trades travel for steps and requires extreme precision.
+
+[![Five interleaved crossed plates](docs/img/cross.png)](https://lukacslacko.github.io/exp_puzzle/#motion)

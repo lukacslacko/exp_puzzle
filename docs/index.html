@@ -1,15 +1,67 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exponential puzzles</title>
-<style>body{font:18px/1.6 system-ui;color:#122d37;background:#faf7ed;max-width:40em;margin:8vh auto;padding:1em}h1{font:clamp(2rem,7vw,4rem) Georgia}a{color:#006e68}svg{width:100%;margin:1em 0}</style>
-<h1>Exponential puzzles</h1>
-<p>How many times must you change which piece you are moving to take a puzzle apart? One step allows any continuous motion of one rigid piece.</p>
-<h2>Crossed plates</h2>
-<p>Slide the bottom plate from left to right. To pull the plate above it through three consecutive sections, the bottom plate must visit right, left, then right again.</p>
-<svg viewBox="0 0 640 224" role="img" aria-label="Right, up, left, up, right, and out. Three plates take 21 moves.">
-<path d="M32 195 H220 V140 H32 V85 H220 V22" stroke="#0c776f" stroke-width="24" fill="none" stroke-linejoin="round" />
-<path d="M199 33 L220 8 L241 33" fill="#0c776f"/><circle cx="32" cy="195" r="10" fill="#ffb63b"/>
-<g fill="#122d37"><text x="310" y="130" font-size="108" font-family="Georgia">21</text><text x="315" y="174">steps for three plates</text></g></svg>
-<p>With three sections per stroke and <i>n</i> moving plates, the track model takes <b>2<sup>n+2</sup> − 2n − 5</b> steps including removal.</p>
-<a href="https://github.com/lukacslacko/exp_puzzle">Source and move-count checks</a>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exponential puzzles · Crossed plates</title>
+<meta name="description" content="Print a mechanical puzzle with one repeated plate. Explore the hidden tracks, play the shortest solution and check the step count.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="./"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path d="M1 24H26V17H4V10H26V1" fill="none" stroke="#086762" stroke-width="4"/><circle cx="4" cy="24" r="3" fill="#ef6a38"/></svg>Exponential puzzles</a>
+<nav><a href="#motion">Solution</a><a href="#print">Print files</a><a href="#proof">Proof</a><a href="#limits">Growth</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 2 shapes</div>
+<h1>Crossed plates</h1>
+<p>Five identical plates on one stand take <b>113 steps</b> to separate. Add one more plate and the shortest solution grows to <b>239</b>.</p>
+<div class="actions"><a class="button primary" href="#motion">Play the solution ↓</a><a href="#print">Download STLs</a></div></div>
+<img src="img/cross.png" width="1300" height="1060" alt="Five interlocked plates in teal, gold and red stacked at right angles on a dark stand.">
+</section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Interactive model</div>
+<h2>Follow the hidden pins</h2>
+<p>Drag to rotate. Each small diagram shows a lower pin in the groove just above it. Watch how often the first pin crosses its track before the last pin moves.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
+<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><label>Sections <select id="m"><option>3</option><option>5</option></select></label></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" title="Assembled" aria-label="Assembled">|←</button><button id="prev" title="Previous step" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="Separated" aria-label="Separated">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="tracks"></div>
+<div class="small">Plate 1 sits on the stand. Each step moves a single plate. Start at the end and step backward to assemble.</div>
+</div></div>
+<noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
+</section>
+<section class="split" id="print"><div>
+<div class="kicker">02 &nbsp; / &nbsp; Print files</div>
+<h2>One plate, two jobs</h2>
+<p>The feet ride in the rails two layers down. The groove underneath reads the pin one layer down. Turn each copy a quarter turn counterclockwise as you build upward.</p>
+<table><thead><tr><th>Sections</th><th>Print once</th><th>Print at least two</th></tr></thead><tbody>
+<tr><td>3</td><td><a href="files/cross-stand.stl" download>Stand STL</a></td><td><a href="files/cross-plate.stl" download>Plate STL</a></td></tr>
+<tr><td>5</td><td><a href="files/five-stand.stl" download>Stand STL</a></td><td><a href="files/five-plate.stl" download>Plate STL</a></td></tr>
+</tbody></table>
+<p class="small">Experimental fit. Start with the smaller set. All meshes passed solid and motion checks. No physical print has been tested. Keep each row together.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CROSS.md">Printing, fit and assembly guide ↗</a>
+</div><figure><img loading="lazy" src="img/pair.png" width="1280" height="950" alt="Underside with a zigzag slot beside the top of an identical plate with a raised square pin."><figcaption>Two views of the same piece. The slot opens at one end.</figcaption></figure></section>
+<section id="proof" class="split">
+<div><div class="kicker">03 &nbsp; / &nbsp; Shortest path</div><h2>Why three sections double the work</h2>
+<p>To pass three gates, the plate immediately below must be at its far end, then home, then far again. Those two complete trips repeat the same demand one level down.</p>
+<p>The first trip starts with every plate at home. Later trips start with the lower plates already at the far end. Counting the two cases separately gives <b>2<sup>n+2</sup> − 2n − 5</b> steps for <i>n</i> moving plates, including removal.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CROSS.md#counting-steps-without-assuming-detents">Read the proof ↗</a></div>
+<div class="tablebox"><table><thead><tr><th>Plates</th><th>3 sections</th><th>5 sections</th></tr></thead><tbody id="counts"></tbody></table><p class="small">One step allows any continuous motion of one piece. The final slide can continue straight out.</p></div>
+</section>
+<section id="limits" class="math split">
+<div><div class="kicker">04 &nbsp; / &nbsp; Exact geometry</div><h2>Beyond factorial</h2>
+<p>A proposed construction squares the travel allowance at every level. Two shuttles must then climb a fixed distance, taking turns within that tiny allowance.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/THEORY.md">Check the construction ↗</a></div>
+<div><div class="formula">½ → ¼ → ¹⁄₁₆ → ¹⁄₂₅₆</div><p>After five squarings the allowance is <strong>1 in 4,294,967,296</strong>. This is a result about ideal rigid solids. Ordinary printing tolerances would overwhelm the effect.</p></div>
+</section>
+</main><footer><span>Original files under the <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/LICENSE">MIT license</a></span><a href="https://github.com/lukacslacko/exp_puzzle">Source and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="motion.js"></script></body></html>

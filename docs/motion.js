@@ -1,0 +1,111 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
+let n,m,steps,models,at=0,sign=0,prevTime,stopAt,version=0;
+const view=new View($('model'),render);
+function schedule(n,m){
+  const p=Array(n).fill(0),out=[{p:[...p]}];
+  function move(i,t){
+    if(i===0&&p[0]!==t){p[0]=t;out.push({i,t,p:[...p]});return;}
+    while(p[i]!==t){
+      const d=Math.sign(t-p[i]);
+      move(i-1,Math.min(p[i],p[i]+d)%2?0:m);
+      p[i]+=d;out.push({i,t:p[i],p:[...p]});
+    }
+  }
+  move(n-1,m);
+  out.pop();
+  for(let i=n-1;i>=0;i--){p[i]=Infinity;out.push({i,t:Infinity,p:[...p]});}
+  return out;
+}
+function count(n,m){
+  let r=1,f=1;
+  for(let i=1;i<n;i++){r=m+(m-1)*r;f+=r;}
+  return f+n-1;
+}
+function drawTracks(p){
+  const a=3*m, s=80/m;
+  let path='M10 90';
+  for(let i=0;i<m;i++)path+=' H'+(i%2?10:90)+' v-'+s;
+  $('tracks').innerHTML=Array.from({length:n-1},(_,i)=>{
+    const x=10+s*p[i],y=90-s*p[i+1];
+    return '<svg viewBox="-3 -3 106 133" role="img" aria-label="Pin '+(i+1)+' in plate '+(i+2)+'"><path d="'+path+'" stroke="'+colors[i+2]+'" stroke-linejoin="round" stroke-width="'+(m===3?14:10)+'" opacity="'+(y<0?.12:.7)+'" fill="none"/>'+
+    (y>=0?'<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" stroke-width="2" fill="'+colors[i+1]+'"/>':'')+
+    '<text text-anchor="middle" x="50" y="122" font-size="16" fill="#435e60">'+(i+1)+' / '+(i+2)+'</text></svg>';
+  }).join('');
+}
+function render(){
+  if(!steps)return;
+  const end=steps.length-1, index=Math.floor(at), next=Math.min(end,index+1);
+  const f=at-index, mix=f*f*(3-2*f), p=steps[index].p.slice(), a=m*3,w=6*m+22.5;
+  const move=steps[next], current=sign<0?steps[Math.ceil(at)]:move;
+  if(f>0) p[move.i]+=((move.t===Infinity?40:move.t)-p[move.i])*mix;
+  const expanded=$('explode').checked, pitch=expanded?30:8;
+  const height=n*pitch;
+  if(models){
+    const width=2.98*w;
+    view.begin([width,Math.max(width*.85,height+2.05*w)],[0,0,height*.5-5]);
+    view.draw(models[0],v=>v,colors[0]);
+    p.forEach((v,i)=>{
+      if(!Number.isFinite(v))return;
+      const cos=[1,0,-1,0][i%4],sin=[0,1,0,-1][i%4];
+      view.draw(models[1],([x,y,z])=>[(x+6*v-a)*cos-y*sin,(x+6*v-a)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
+    });
+    view.end();
+  }
+  drawTracks(p);
+  $('now').textContent=(sign<0?Math.ceil(at):index).toLocaleString('en-US');
+  $('total').textContent='of '+end.toLocaleString('en-US')+' steps';
+  $('time').value=Math.round(at);
+  $('prev').disabled=$('first').disabled=at===0;
+  $('next').disabled=$('last').disabled=at===end;
+  $('play').textContent=sign?'Pause':at===end?'Replay':'Play';
+  $('dot').style.background=colors[(current?.i??-1)+1];
+  if(sign<0&&current?.i!==undefined){
+    const i=current.i;
+    $('action').textContent='Plate '+(i+1)+' · back to station '+steps[Math.ceil(at)-1].p[i];
+  } else {
+    $('action').textContent=at===end?'All plates removed':(f?'Moving ':'Next · ')+(move.i+1===n&&move.t===Infinity?'remove the top plate':(move.t===Infinity?'remove plate '+(move.i+1):'plate '+(move.i+1)+' to station '+move.t));
+  }
+}
+function go(value){sign=0;at=value;render();}
+function animate(t){
+  if(!sign)return;
+  const dt=Math.min(.09,(t-prevTime)/1000);
+  prevTime=t;
+  at+=dt*sign*Number($('speed').value)/.8;
+  if((at-stopAt)*sign>=0){go(stopAt);return;}
+  render();requestAnimationFrame(animate);
+}
+function run(target){
+  if(target===at)return;
+  const on=!!sign;
+  sign=Math.sign(target-at);stopAt=target;prevTime=performance.now();
+  if(!on)requestAnimationFrame(animate);
+}
+async function init(){
+  const rev=++version;
+  n=+$('n').value;m=+$('m').value;
+  const name=m===3?'cross':'five',w=6*m+22.5,l=3*m+9;
+  steps=schedule(n,m);
+  if(steps.length!==count(n,m)+1)throw Error('schedule mismatch');
+  $('time').max=steps.length-1;
+  models=null;go(0);
+  try{
+    const files=await Promise.all([
+      stl('files/'+name+'-stand.stl',([x,y,z])=>[x-w,y-w,z-14]),
+      stl('files/'+name+'-plate.stl',([x,y,z])=>[l-z,y-w,x-19])]);
+    if(rev===version){models=files;render();}
+  }catch(e){$('action').textContent='Unable to load STL files. Open via HTTP to view the 3D model.';console.error(e);}
+}
+$('first').onclick=()=>go(0);
+$('prev').onclick=()=>run(Math.max(0,Math.ceil(at)-1));
+$('last').onclick=()=>go(steps.length-1);
+$('next').onclick=()=>run(Math.min(steps.length-1,Math.floor(at)+1));
+$('play').onclick=()=>{if(sign){go(at);return;}if(at===steps.length-1)go(0);run(steps.length-1);};
+$('time').oninput=e=>go(+e.target.value);
+$('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
+$('explode').onchange=render;
+$('n').onchange=$('m').onchange=init;
+$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+[3,5].map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
+init();

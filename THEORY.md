@@ -20,7 +20,7 @@ First consider guides as exact. A realization follows below. The slides have ort
 
 Continue f monotonically past 1/2 for the small width of a pin, e.g. by a constant. Start at u₀ = −3/4, all other uᵢ = −1. The flat interval freezes the rest locally. Set u₀ to 1/2, then successively set each slide to its largest possible value. Induction gives uₖ ≤ δ everywhere and equality here.
 
-The top slide runs along Y. It carries a vertical post on which A rides. Write g(u)=max(0,u)², extended constantly beyond 1/2. With the post engaged the available sideways displacement of A is at most ε = g(δ) = δ², so using δ instead is conservative. One can instead use g(u)=max(0,u), which gives ε=δ. **Use this linear g below** to keep the last operation simple.
+The top slide runs along Y. It carries a vertical post on which A rides. Write g(u)=max(0,u), extended constantly beyond 1/2. With the post engaged the available sideways displacement of A is at most g(δ)=δ.
 
 ## 2. Two shuttles
 
