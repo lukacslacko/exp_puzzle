@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exponential puzzles</title>
+<style>body{font:18px/1.6 system-ui;color:#122d37;background:#faf7ed;max-width:40em;margin:8vh auto;padding:1em}h1{font:clamp(2rem,7vw,4rem) Georgia}a{color:#006e68}svg{width:100%;margin:1em 0}</style>
+<h1>Exponential puzzles</h1>
+<p>How many times must you change which piece you are moving to take a puzzle apart? One step allows any continuous motion of one rigid piece.</p>
+<h2>Crossed plates</h2>
+<p>Slide the bottom plate from left to right. To pull the plate above it through three consecutive sections, the bottom plate must visit right, left, then right again.</p>
+<svg viewBox="0 0 640 224" role="img" aria-label="Right, up, left, up, right, and out. Three plates take 21 moves.">
+<path d="M32 195 H220 V140 H32 V85 H220 V22" stroke="#0c776f" stroke-width="24" fill="none" stroke-linejoin="round" />
+<path d="M199 33 L220 8 L241 33" fill="#0c776f"/><circle cx="32" cy="195" r="10" fill="#ffb63b"/>
+<g fill="#122d37"><text x="310" y="130" font-size="108" font-family="Georgia">21</text><text x="315" y="174">steps for three plates</text></g></svg>
+<p>With three sections per stroke and <i>n</i> moving plates, the track model takes <b>2<sup>n+2</sup> − 2n − 5</b> steps including removal.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle">Source and move-count checks</a>
+</html>
