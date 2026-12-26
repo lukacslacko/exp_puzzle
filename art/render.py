@@ -178,9 +178,30 @@ def stride():
     shot('stride-open',1180,1240,148,(174,-281,173),(7,1,-1))
 
 
+def bands():
+    start()
+    part('bands-small-stand',palette[0],(0,0,-7),(0,0,0),bevel=.22)
+    for i,offset in enumerate((-18,0,-18)):
+        d=math.radians(i*90)
+        part('bands-small-plate',palette[i+1],
+             (offset*round(math.cos(d)),offset*round(math.sin(d)),8*(i+1)-7.825),
+             (0,-90,i*90),bevel=.2)
+    shot('bands',1330,1030,177,(152,-235,190),(0,0,6))
+    start()
+    part('bands-plate','e57a46',(0,0,-7),(0,90,90),bevel=.13)
+    # The long axis is horizontal. The dark channels are the underside.
+    shot('bands-track',1500,925,274,(15,-130,430),(0,0,-5))
+    start()
+    part('bands-small-plate',palette[2],(-32,0,-5),(0,90,0),bevel=.2)
+    part('bands-small-plate',palette[3],(32,0,4),(0,-90,0),bevel=.2)
+    shot('bands-pair',1160,990,187,(151,-190,321),(0,0,0))
+
+
 if __name__ == '__main__':
     import sys
-    if 'stride' in sys.argv:
+    if 'bands' in sys.argv:
+        bands()
+    elif 'stride' in sys.argv:
         stride()
     elif 'scale' in sys.argv:
         scale()

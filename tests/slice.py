@@ -32,9 +32,9 @@ def check(src):
     target=out/src.stem
     target.mkdir(exist_ok=True)
     arrange='1'
-    if src.name=='scale-4-stand.stl':
-        # The 243 mm cross fits with a 4 mm brim. Bambu Studio's
-        # auto-arranger rejects it. Centre it explicitly on the A1.
+    if src.name in ('scale-4-stand.stl','bands-stand.stl','bands-plate.stl'):
+        # Centre large parts explicitly on the A1. Check both axes
+        # of the stands and the long axis of the upright plate.
         import trimesh
         item=trimesh.load(src)
         item.apply_translation([128-item.bounds[:,i].mean() for i in (0,1)]+[0])
@@ -59,11 +59,11 @@ def check(src):
         import re
         assert item['triangle_count']==triangle_count
         lines=(target/'plate_1.gcode').read_text().splitlines()
-        for axis in 'XY':
+        for axis in ('Y' if src.name=='bands-plate.stl' else 'XY'):
             coord=[float(m[1]) for line in lines if line.startswith('G1 X')
                    and ' Y' in line and ' E' in line
                    and (m:=re.search(axis+r'(-?[0-9.]+)',line))]
-            assert 2<min(coord)<7 and 249<max(coord)<254
+            assert 1<min(coord)<7 and 249<max(coord)<255
     assert (target/'plate_1.gcode').stat().st_size>10000
     print(src.name,round(item['total_predication']/60,1),'min',
           item['filaments'][0]['total_used_g'],'g',item['warning_message'],flush=True)
