@@ -136,9 +136,25 @@ def staircase():
     shot('stair-pair',1160,990,151,(95,-150,210),(27,0,0))
 
 
+def scale():
+    start()
+    part('scale-3-stand',palette[0],(0,0,-7),(0,0,0),bevel=.22)
+    for i in range(4):
+        d = math.radians(i*90)
+        part('scale-3-plate',palette[i+1],(-27*round(math.cos(d)),-27*round(math.sin(d)),8*(i+1)-7.25),(0,-90,i*90),bevel=.24)
+    shot('scale',1420,1140,219,(117,-205,234),(0,0,10))
+    start()
+    # Undersides at a common scale. Align on the short direction.
+    for i,(dx,dy) in enumerate([(0,-96),(0,-53),(0,7),(0,105)]):
+        part('scale-%d-plate'%(i+1),palette[i+1],(0,dy,0),(0,90,90),bevel=.26)
+    shot('tracks',1230,1300,341,(14,-91,435),(0,25,0))
+
+
 if __name__ == '__main__':
     import sys
-    if 'stair' in sys.argv:
+    if 'scale' in sys.argv:
+        scale()
+    elif 'stair' in sys.argv:
         staircase()
     elif 'mono' in sys.argv:
         mono()

@@ -31,8 +31,19 @@ def prepare():
 def check(src):
     target=out/src.stem
     target.mkdir(exist_ok=True)
+    arrange='1'
+    if src.name=='scale-4-stand.stl':
+        # The 243 mm cross fits with a 4 mm brim. Bambu Studio's
+        # auto-arranger rejects it. Centre it explicitly on the A1.
+        import trimesh
+        item=trimesh.load(src)
+        item.apply_translation([128-item.bounds[:,i].mean() for i in (0,1)]+[0])
+        src=target/src.name
+        item.export(src)
+        triangle_count=len(item.faces)
+        arrange='0'
     args=[studio,'--datadir',out/'config','--load-settings',f"{out/'machine.json'};{out/'process.json'}",
-          '--load-filaments',out/'filament.json','--arrange','1','--slice','0',
+          '--load-filaments',out/'filament.json','--arrange',arrange,'--slice','0',
           '--outputdir',target,src.resolve()]
     with (target/'slicer.log').open('w') as stream:
         run=subprocess.run(args,stdout=stream,stderr=subprocess.STDOUT,cwd=target,timeout=120)
@@ -40,7 +51,19 @@ def check(src):
     assert run.returncode==data['return_code']==0,data['error_string']
     assert abs(data['layer_height']-.16)<1e-5,data['layer_height']
     item=data['sliced_plates'][0]
-    assert item['objects'][0]['name']==src.name
+    if arrange=='1':
+        assert item['objects'][0]['name']==src.name
+    else:
+        # Without auto-arrangement Studio omits the object list.
+        # Verify the source triangle count and centred extrusion extent.
+        import re
+        assert item['triangle_count']==triangle_count
+        lines=(target/'plate_1.gcode').read_text().splitlines()
+        for axis in 'XY':
+            coord=[float(m[1]) for line in lines if line.startswith('G1 X')
+                   and ' Y' in line and ' E' in line
+                   and (m:=re.search(axis+r'(-?[0-9.]+)',line))]
+            assert 2<min(coord)<7 and 249<max(coord)<254
     assert (target/'plate_1.gcode').stat().st_size>10000
     print(src.name,round(item['total_predication']/60,1),'min',
           item['filaments'][0]['total_used_g'],'g',item['warning_message'],flush=True)
