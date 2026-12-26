@@ -48,3 +48,31 @@ for k in range(5,101):
     assert delta==F(4,k*(k-1)*(2**k+1))
     assert lo-next_hi>delta
 print('100 settings checked')
+
+from puzzle.identical import Identical
+one=Identical()
+assert one.pitch==9 and one.half_bar==18 and one.anchor==42
+assert one.length-30+one.half_bar==30
+assert 2*one.length-one.anchor-30-2>=8
+assert one.rail-5.5>one.anchor+one.length
+assert one.dx==.75 and one.dy==1.25 and one.step==3
+sideways=[0,F(1,2)]
+z=[(0,0),(-F(4,10),F(3,10))]
+for i in range(2,6):
+    sideways.append(sideways[-2]+side)
+    a,b=z[i-2]
+    z.append((a+s_low,b+s_high))
+assert max(sideways)==F(11,10) and max(sideways[:-1])==F(8,10)
+assert max(max(b-c,d-a) for (a,b),(c,d) in zip(z,z[1:]))==F(208,100)
+for d in (-F(208,100),F(208,100)):
+    p=max(F(265,100),min(F(535,100),4-d))
+    assert F(295,100)<=p+d<=F(57,10)
+assert 30+2+max(sideways)+one.dy+h<35
+assert max(sideways)+h+one.play<one.step/2
+assert one.dx+one.play+h+max(sideways[:-1])-one.dx<one.step/2
+for k in range(4,101):
+    lo=-20+F(6,k-1)
+    hi=lo+F(3,k*(k-1))
+    nxt=-20+F(6,k)+F(3,k*(k+1))
+    assert -21<nxt<lo<hi<-16.5
+print('Starter joint and one-shape margins passed')

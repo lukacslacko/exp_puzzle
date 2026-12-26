@@ -53,3 +53,15 @@ At a midpoint v = Lᵢ₊₁+(j+½)dᵢ₊₁, use the two pin samples with offs
 These two end regions are disjoint and lie beyond every midpoint of the preceding driven level because 1.25 < 2.75/2. A complete upper traversal still needs alternating full lower trips. Only a move of the corresponding plate can change its axial coordinate. As in the [exact count](BANDS.md#why-the-product-has-a-square-exponent), each midpoint therefore costs its own upper step, with the forced intervening lower steps. Starting from home includes preparing the lower levels for the first high demand. All lower plates must move again after the top reaches its final midpoint. The centred route with the extra play attains this bound.
 
 The numeric conditions are checked directly against the CAD classes by `python tests/track_play.py`. The finite checks do not substitute for the first-exit argument.
+
+## 4. One shape including the base
+
+For the [identical copies](IDENTICAL.md) the same result holds under the same 0.05 mm per-piece rotation allowance. The changes are as follows.
+
+The first slide has the inverted bar at the 42 mm offset. Test the two top outer edges y = ±4 at the middle of the overlap, z = 2.5 before vertical shift. The provisional ranges still keep these points outside the central pin bypass and inside the outer envelope of the special guide, away from the adjacent open wing and shallow recess. The socket shoulder at 2.7 gives s ≤ 0.30. The maximum socket half width is 4.4, giving |t| ≤ 0.50. At heights up to 2.7 the local half width is 1.7+z for z ≥ 0.5. At least one sample has transverse magnitude 3.9 or greater, forcing 3.9 ≤ 1.7+2.5+s+0.10 and s ≥ −0.40.
+
+All remaining guides obey §1. The extreme vertical shifts of plates 1 through 5 are bounded by [−0.40,0.30], [−0.30,0.54], [−0.70,0.84], [−0.60,1.08] and [−1.00,1.38]. Consecutive differences have magnitude at most 2.08. The transverse bounds are 0.50, 0.30, 0.80, 0.60 and 1.10. Thus |λ| ≤ 0.80 and |μ| ≤ 1.10.
+
+The rectangular pin rises to 5.5. Take p by clamping 4−D to [2.65,5.35]. Then 2.95 ≤ p+D ≤ 5.7, inside the working cut from 2.75 to 5.9 even with rotation error. All samples stay in the middle web since 30+2+1.10+1.25+0.10 = 34.45 < 35. The same outer samples improve the axial bounds to 1.45 mm in the transverse track direction and 1.15 mm at the closed end.
+
+For a midpoint, clamp −λ to the available range [−0.75,0.75] of X offsets. This leaves an error of at most 0.05+0.10. The long runs have half width 1 and pitch 3, so both samples still lie in the connector. Their Y offsets are ±1.25, forcing the lower coordinate within 1.10+0.10+0.25 = 1.45 of the required end. This is strictly less than the first midpoint distance of 1.5. The count follows as in §3.
