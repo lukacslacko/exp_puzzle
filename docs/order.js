@@ -1,9 +1,9 @@
 'use strict';
 // This page shares the two-shuttle mechanics with stride.html.
 let order='PL';
-function squareOrder(k){
+function squareOrder(k,offset=0){
   for(let s=0;s<=k;s++){
-    const p=2**s,A=(k*k+1-p)/3;
+    const p=2**s,A=((k+offset)**2+1-p)/3;
     if(!Number.isInteger(A)||A<k-s)continue;
     const counts=Array.from({length:s},(_,j)=>Math.floor(A/(2**j))%2);
     counts.push(Math.floor(A/p));
@@ -29,6 +29,9 @@ function configureOrder(args){
   $('k').onchange=$('preset').onclick=()=>{order=squareOrder(+$('k').value);select();};
   $('swap').onclick=()=>{order=Array.from(order).reverse().join('');select();};
   $('power-count').oninput=powerComparison;
+  $('basis').onchange=powerComparison;
+  if(args.get('count')==='all')$('basis').value=4;
+  if(args.get('count')==='moving')$('basis').value=3;
   powerComparison();
 }
 function updateOrder(P){
@@ -59,17 +62,22 @@ function updateOrder(P){
   $('point-order').href='?order='+word+'&fit='+(P.slack?'stl':'ideal')+'#motion';
 }
 function powerComparison(){
-  const k=+$('power-count').value,word=squareOrder(k);
+  const offset=+$('basis').value;
+  $('power-count').min=offset?9:1;
+  if(offset&&+$('power-count').value<9)$('power-count').value=9;
+  const k=+$('power-count').value,word=squareOrder(k,offset),target=(k+offset)**2;
+  $('square-symbol').textContent=offset===4?'N²':offset===3?'n²':'k²';
+  $('basis-hint').textContent=offset?'Squaring '+(k+offset)+(offset===4?' total pieces.':' moving pieces.')+' These orders start at nine cams.':'Squaring the number of active cams.';
   const code=exponents(word);
   $('how-many').textContent=k;
   $('word').textContent=word;
   $('prog-power').textContent=code.join(' → ');
   $('linear-e').textContent=fmt(3*k);
-  $('square-e').textContent=fmt(k*k);
+  $('square-e').textContent=fmt(target);
   $('double-e').textContent=fmt(2**k-1);
   $('demonstrate').hidden=k>4;
   $('demonstrate').href='?order='+word+'#motion';
-  const values=[3*k,k*k,2**k-1];
+  const values=[3*k,target,2**k-1];
   for(const [i,id] of ['linear','middle','double'].entries()){
     const bar=$(id+'-fill');
     bar.style.width=100*values[i]/Math.max(...values)+'%';

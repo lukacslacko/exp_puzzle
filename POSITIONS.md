@@ -52,6 +52,10 @@ In particular S ∼ 2 · 2^(k²). The finite examples give the following checks,
 |3|1,332|2,000|1,335|
 |4|149,125|209,952|149,129|
 
+### Counting all pieces
+
+For the same ideal shape with k interfaces, choosing setting j = k+4 instead of k gives b = 2^(k+4). The same ratio argument yields S ∼ 2 · 2^((k+4)k) = 2^(N²−3) for N = k+2 pieces, hence Θ(2^(N²)). Each upper plate still has only O(2^k) working positions. The [one-shape adaptation](IDENTICAL.md#one-fixed-shape-for-the-unlimited-construction) has the same option. This shifts the choice of solved component. The physical files stop well before those finer settings.
+
 ## Spacing and sensitivity
 
 At j = k ≥ 5, adjacent working stations of an upper plate are separated by

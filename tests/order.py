@@ -56,6 +56,13 @@ def simulator(p):
         p.evaluate("k=>{$('power-count').value=k;powerComparison()}",k)
         assert p.locator('#word').inner_text()==program(k)
         assert p.locator('#double-e').inner_text()==f'{2**k-1:,}'
+    for offset in (3,4):
+        p.locator('#basis').select_option(str(offset))
+        for k in range(9,19):
+            p.evaluate("k=>{$('power-count').value=k;powerComparison()}",k)
+            assert p.locator('#word').inner_text()==program(k,offset)
+            assert p.locator('#square-e').inner_text()==str((k+offset)**2)
+    p.locator('#basis').select_option('0')
     for word in words():
         for printed in (False,True):
             goal=list(map(float,positions(word,printed)))

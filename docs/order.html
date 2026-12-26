@@ -14,7 +14,7 @@
 .layout table{margin:.5em 0;font-size:15px}.layout table td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #trail{font-size:17px}#xform span{white-space:nowrap}#now{font-size:clamp(1.65rem,3vw,2.4rem)}
 #powers{align-items:start}#powers .formula{line-height:1.45;font-size:clamp(1.65rem,3vw,2.7rem);overflow-wrap:anywhere}
-#powers .small{color:#c3dfda}#power-count{accent-color:#ffc35c}
+#powers .small{color:#c3dfda}#basis-row{margin-bottom:15px}#power-count{accent-color:#ffc35c}
 #readout{min-width:0;border:1px solid #ffffff3d;border-radius:8px;padding:20px}
 #readout p{font-size:15px;margin-top:1.2em;margin-bottom:.3em}
 #readout #word{font:1.3rem ui-monospace,Menlo,monospace;letter-spacing:.07em;color:#ffcb6f;overflow-wrap:anywhere}
@@ -106,14 +106,15 @@
 <div class="formula">2 → 4 → 16 → 256<br>→ 65,536 → 4,294,967,296</div>
 <p>After <i>k</i> squarings the ratio is 2<sup>2ᵏ</sup>. The shuttles have a fixed distance to cover, so the turn count grows in proportion.</p>
 <p>Write the allowance as 12 / 2<sup>e</sup> mm. A straight cam adds 3 to <i>e</i>. A parabolic cam doubles <i>e</i> and adds 1. Choosing the order at each size can give exactly <i>e</i> = <i>k</i>².</p>
-<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/ORDER.md#why-an-order-always-exists">Why a suitable order exists for every k ↗</a>
+<p>With nine or more cams you can target the square of the <a href="?count=all#powers">total piece count</a>, including the housing. The shapes stay fixed.</p><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/ORDER.md#why-an-order-always-exists">Why a suitable order exists for every k ↗</a>
 </div>
 <div id="readout">
+<div class="row small" id="basis-row"><label>Square the <select id="basis"><option value="0">cam count k</option><option value="3">moving count n</option><option value="4">total count N</option></select></label></div>
 <div class="row"><label for="power-count">Cams &nbsp; <b id="how-many">6</b></label><span id="power-pieces" class="small"></span></div>
 <input type="range" min="1" max="18" value="6" id="power-count">
-<div class="small">Bars compare the exponent <i>e</i> in 12 / 2<sup>e</sup> mm.</div>
+<div id="basis-hint" class="small"></div><div class="small">Bars compare the exponent <i>e</i> in 12 / 2<sup>e</sup> mm.</div>
 <p>All straight &nbsp; e = 3k = <strong id="linear-e"></strong></p><div class="powerbar"><div id="linear-fill"></div></div><div class="small" id="linear-amount"></div>
-<p>Selected order &nbsp; e = k² = <strong id="square-e"></strong></p><div class="powerbar"><div id="middle-fill"></div></div><div class="small" id="middle-amount"></div>
+<p>Selected order &nbsp; e = <span id="square-symbol">k²</span> = <strong id="square-e"></strong></p><div class="powerbar"><div id="middle-fill"></div></div><div class="small" id="middle-amount"></div>
 <p>All parabolic &nbsp; e = 2<sup>k</sup>−1 = <strong id="double-e"></strong></p><div class="powerbar"><div id="double-fill"></div></div><div class="small" id="double-amount"></div>
 <p>Order for the square exponent</p>
 <output id="word" for="power-count"></output>

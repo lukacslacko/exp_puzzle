@@ -8,6 +8,8 @@ In a stack of k active cams there are N = k+4 pieces including the fixed case. F
 
 of ideal aligned stride. The minimum single-piece disassembly length is Θ(2^(k²)). Using just parabolic cams in the same machine gives the double exponential instead. The [print guide](ORDER-PRINT.md) includes the much shorter routes admitted by the supplied clearance.
 
+**Counting every piece.** With the very same catalogue, a different order realizes **Θ(2^(N²))** for every N ≥ 13, even including the housing, both shuttles and the input in N. The variant below also works for the number of moving pieces. No size-dependent machining is needed.
+
 ## What changes at each cam?
 
 Take an incoming travel allowance x between 0 and 12 mm. A cam is a slide with a recess in its underside. The lower slide's square pin runs along the wall. The wall sets the maximum for the next slide.
@@ -62,6 +64,24 @@ For k = 1 through 19 in order, valid choices of s are
     1, 1, 0, 1, 1, 2, 3, 3, 2, 3, 3, 4, 3, 3, 4, 3, 3, 4, 3.
 
 The [algorithm](puzzle/order.py) takes the least feasible s and splits large powers first. It checks every length through 1,000 and compares the optimal number of parabolic cams to exhaustive enumeration through length 14. The argument above covers arbitrary k.
+
+## Squaring the total piece count
+
+Choose d = 3 to count the moving pieces, or d = 4 for all pieces. Replace k² by E = (k+d)² in the algorithm, still using exactly k cams. Thus A = (E+1−p)/3. For k ≥ 32 choose s ≥ log₂ k as before, with parity determined by k+d modulo 3. Again k ≤ p < 4k, A is integral and A ≥ k. The minimum number of powers in the sum is at most
+
+    A/p + s ≤ (k+4)²/(3k) + s ≤ k/3 + 3 + s < k − s.
+
+Indeed 3 + 2(log₂ k + 2) < 2k/3 at k = 32 and thereafter. For 9 ≤ k ≤ 31 take s = 4 when 3 divides k+d and s = 5 otherwise. Substitution in the elementary quotient and bit-count test above verifies these 46 cases.
+
+For example, with nine cams and 13 pieces in total, **LPPLPLPLP** realizes
+
+    e = 0 → 3 → 7 → 15 → 18 → 37 → 40 → 81 → 84 → 169.
+
+In a shortest solution consecutive B moves merge. Thus a lower bound of M moves of B gives at least 2M−1 total steps. With the tilt estimate below and δ = 12 / 2^E this is at least
+
+    (16 cos(0.08)/12) · 2^E − 1 > 2^E.
+
+The explicit route has 16 · 2^E + 2k + 4 steps. This puts the true minimum between constant multiples of 2^E, with no linear shift in the chosen exponent. The [interactive calculation](https://lukacslacko.github.io/exp_puzzle/order.html?count=all#powers) displays all three conventions.
 
 ## From the wall profile to the number of moves
 

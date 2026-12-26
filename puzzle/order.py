@@ -22,24 +22,26 @@ def exponent(word):
     return e
 
 
-def program(k):
-    """Minimum P count among length-k words giving e=k²."""
+def program(k,extra=0):
+    """Minimum P count for e=(k+extra)². Extra 3 counts movers, 4 counts all."""
     assert isinstance(k,int) and k>0
+    if extra not in (0,3,4) or (extra and k<9):
+        raise ValueError("The shifted orders require k >= 9 and extra = 3 or 4")
     for s in range(k+1):
         p=1<<s
-        a,rem=divmod(k*k+1-p,3)
+        a,rem=divmod((k+extra)**2+1-p,3)
         if rem or a<k-s:continue
         if a//p+(a%p).bit_count()>k-s:continue
         # coins[j] counts Ls with j Ps still to come.
         coins=[(a>>j)&1 for j in range(s)]+[a//p]
-        extra=k-s-sum(coins)
+        splits=k-s-sum(coins)
         for j in range(s,0,-1):
-            split=min(extra,coins[j])
+            split=min(splits,coins[j])
             coins[j]-=split
             coins[j-1]+=2*split
-            extra-=split
+            splits-=split
         word='P'.join('L'*c for c in reversed(coins))
-        assert not extra and len(word)==k and exponent(word)==k*k
+        assert not splits and len(word)==k and exponent(word)==(k+extra)**2
         return word
     raise AssertionError(k)
 
@@ -121,6 +123,10 @@ def run():
     for k in range(1,1001):
         word=program(k)
         assert len(word)==k and exponent(word)==k*k
+        if k>=9:
+            for extra in (3,4):
+                shifted=program(k,extra)
+                assert len(shifted)==k and exponent(shifted)==(k+extra)**2
         if k<21:print(k,word,exponent(word),flush=True)
     for k in range(1,15):
         possible=[s for letters in product('LP',repeat=k) if exponent(letters)==k*k

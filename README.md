@@ -6,7 +6,7 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 ## What a square exponent costs
 
-Write N for the **total** number of pieces. In each ideal family log₂ of the minimum grows as N² + O(N). The proofs use either k = N−2 interfaces or k = N−4 active cams. This distinction matters for finite counts.
+Write N for the **total** number of pieces. In each ideal family log₂ of the minimum grows as N² + O(N). The proofs use either k = N−2 interfaces or k = N−4 active cams. This distinction matters for finite counts. With a [different cam order](ORDER.md#squaring-the-total-piece-count), the two-profile design also gives **Θ(2^(N²))** literally, with more than 2^(N²) single-piece moves for each N ≥ 13.
 
 |Design|Shapes across all sizes|Where scale enters|What to try|
 |---|---|---|---|
