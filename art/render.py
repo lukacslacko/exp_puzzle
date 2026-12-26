@@ -1,0 +1,92 @@
+"""Run from the root with blender -b --factory-startup -P art/render.py."""
+from pathlib import Path
+import math
+import bpy
+from mathutils import Vector
+
+def color(s):
+    return tuple(((int(s[i:i+2],16)/255+.055)/1.055)**2.4 for i in [0,2,4])+(1,)
+
+def material(s):
+    mat = bpy.data.materials.new(s)
+    mat.diffuse_color = color(s)
+    mat.use_nodes = True
+    b = mat.node_tree.nodes.get('Principled BSDF')
+    b.inputs['Base Color'].default_value = mat.diffuse_color
+    b.inputs['Roughness'].default_value = .38
+    return mat
+
+def start():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    s.world = bpy.data.worlds.new('Studio')
+    s.world.color = (.62,.68,.77)
+    s.render.engine='CYCLES'
+    s.cycles.samples=24
+    s.cycles.use_denoising=True
+    s.render.resolution_percentage=100
+    s.render.image_settings.file_format='PNG'
+    s.render.film_transparent=True
+    s.view_settings.view_transform='AgX'
+    s.view_settings.look='AgX - Medium High Contrast'
+    bpy.ops.object.camera_add()
+    s.camera=bpy.context.object
+    s.camera.data.type='ORTHO'
+    s.camera.data.clip_end=2000
+    def lamp(p, power, size, tint):
+        bpy.ops.object.light_add(type='AREA',location=p)
+        l=bpy.context.object
+        l.data.energy=power
+        l.data.shape='DISK'
+        l.data.size=size
+        l.data.color=tint
+        l.rotation_euler=(-Vector(p)).to_track_quat('-Z','Y').to_euler()
+    lamp((65,-120,205),680000,125,(1,.91,.80))
+    lamp((-150,60,125),520000,105,(.84,.93,1))
+    lamp((60,180,90),340000,95,(1,.96,.93))
+    return s
+
+def part(stem, paint, pos, rot, centre=True, bevel=.34):
+    path=Path('docs/files')/(stem+'.stl')
+    bpy.ops.wm.stl_import(filepath=str(path.absolute()))
+    o=bpy.context.object
+    if centre:
+        bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY',center='BOUNDS')
+    o.location=pos
+    o.rotation_euler=[math.radians(a) for a in rot]
+    o.data.materials.append(material(paint))
+    if bevel:
+        b=o.modifiers.new('Edge highlights','BEVEL')
+        b.width=bevel
+        b.segments=4
+        b.harden_normals=True
+        o.modifiers.new('Face normals','WEIGHTED_NORMAL')
+    return o
+
+def shot(name, w,h, size, eye, focus):
+    s=bpy.context.scene
+    c=s.camera
+    c.location=Vector(eye)+Vector(focus)
+    c.rotation_euler=(-Vector(eye)).to_track_quat('-Z','Y').to_euler()
+    c.data.ortho_scale=size
+    s.render.resolution_x=w
+    s.render.resolution_y=h
+    s.render.filepath=str(Path('docs/img',name+'.png').absolute())
+    bpy.ops.render.render(write_still=True)
+
+palette=['163943','137984','21b4aa','f9c047','ff703d','d73c38','71366e']
+
+def cross():
+    start()
+    part('cross-stand',palette[0],(0,0,-7),(0,0,0))
+    for i in range(5):
+        d = math.radians(i*90)
+        part('cross-plate',palette[i+1],(-9*round(math.cos(d)),-9*round(math.sin(d)),8*(i+1)-7.25),(0,-90,i*90))
+    shot('cross',1300,1060,147,(160,-233,144),(0,0,12))
+    start()
+    part('cross-plate',palette[3],(-23,-10,0),(0,90,0))
+    part('cross-plate',palette[2],(23,10,9),(0,-90,0))
+    shot('pair',1280,950,142,(120,-160,224),(0,0,5))
+
+if __name__ == '__main__':
+    cross()
