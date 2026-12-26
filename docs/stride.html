@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two shuttles · Exponential puzzles</title>
+<meta name="description" content="See how the same six shapes can force a quadratic exponent. Compare an ideal tooth with the printable version and count the moves saved by clearance.">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{padding-block:1.75rem}.hero p{max-width:40ch}
+.hero img{max-height:405px;object-fit:contain}
+button,select{font-size:14px}
+#motion .row{gap:9px}
+#motion .playground{grid-template-columns:1.33fr 1fr;margin-top:1.2rem}
+.stage{min-height:390px}
+#options{background:var(--warm);border-radius:8px;padding:13px 15px}
+#options label{white-space:nowrap}
+#home,#apart,#advance,#release{padding:7px 10px;min-height:36px;font-size:13px}
+#action{font-weight:600;max-width:48ch}
+#cue{margin-top:.25rem;min-height:2.9rem}
+#now{font-size:clamp(2rem,4vw,2.95rem)}
+#detail{background:#18383c;color:#fff;padding:1rem;border-radius:10px;font-variant-numeric:tabular-nums}
+#detail svg{width:100%;display:block;border-radius:5px;margin:9px 0}
+#detail p,#detail .row{font-size:14px}
+#detail p{color:#dbeae7;margin:5px 0 0}
+#space{display:flex;align-items:center;padding:3px 0}
+#space i{height:7px;background:#a5e1d4;border-radius:3px;flex-shrink:0}
+#space i:nth-child(2){height:16px;background:#f16a43;width:6%;border-radius:2px}
+#space-labels{font-family:ui-monospace,Menlo,monospace;font-size:12px!important;color:#dbeae7}
+#rule{min-height:42px}
+#play{min-width:78px}
+#xform{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:.8rem 0 0}
+#xform span{padding:3px 6px;border:1px solid #aac2b9;border-radius:4px;font-size:14px}
+#xform span:last-child{background:var(--ink);color:var(--paper)}
+#stair svg{display:block;width:100%;max-width:430px;margin:auto;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stair label{font-size:14px}
+#stair>div{justify-content:center}
+#interpret{font-size:1.1rem}
+#ideal-trips,#loose-trips{font:2rem Georgia,serif;color:#ffcc7b}
+#compare{background:#ffffff0b;padding:1.25rem;border-radius:9px}
+#compare p{margin:0 0 1.15rem;font-size:15px}
+#compare p:last-child{margin:0}
+.tablebox td,.tablebox th{white-space:nowrap}
+tr[data-k].selected{background:#e2ede5}
+#files figure{max-width:475px;margin:auto}
+#motion .panel{padding:0}
+@media(max-width:800px){#motion .playground{grid-template-columns:1fr}.stage{min-height:285px}.hero img{max-height:285px}#options{padding:10px}#options select{margin-left:2px}#motion .controls{gap:5px}#motion .controls button{padding:8px}#direction{margin:0}#detail p{font-size:13px}}
+</style></head>
+<body>
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#count">Counting</a><a href="#files">Print files</a><a href="scale.html">Open frames</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md">Proof ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 6 fixed shapes</div>
+<h1>Two shuttles</h1>
+<p>Red moves until its tooth hits the slope. Yellow catches up. One more slide underneath makes the gap smaller, so the pair must take more turns to go the same distance.</p>
+<div class="actions"><a href="#motion" class="button primary">Move the tooth ↓</a><a href="#files">Print the prototype ↓</a></div>
+</div>
+<img src="img/stride-open.png" width="1180" height="1240" alt="Exploded view of a square tooth on red above a triangular opening in yellow. Two green slides set the gap.">
+</section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; One piece per turn</div>
+<h2>Watch the gap change sides</h2>
+<p>Press the right arrow twice. The shuttles advance one stride. Choose four cams and compare the ideal fit with the clearance in the print files.</p>
+<div class="row small" id="options">
+<label>Cams <select id="k"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Fit <select id="fit"><option value="ideal">Ideal</option><option value="stl">STL clearance</option></select></label>
+<label><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label>
+<b id="pieces"></b>
+</div>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the two shuttles, housing and cam stack"></canvas></div>
+<div class="row tools small"><label><input id="case" type="checkbox" checked> Hide housing</label><label><input id="decks" type="checkbox"> Hide slides</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row"><div><span class="number" id="now">4</span><span class="step" id="total"></span></div></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<input type="range" min="0" value="4" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" aria-label="Next step">→</button><button id="last" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value="1.25">1×</option><option value="5">4×</option><option value="40">32×</option><option value="1280">1024×</option></select></div>
+<div class="row controls" style="margin:9px 0 14px"><button id="home">Home</button><button id="advance">First stride</button><button id="release">Release</button><button id="apart">Apart</button></div>
+<div id="detail">
+<div class="row"><strong>Tooth in plan</strong><span id="step-size"></span></div>
+<svg viewBox="0 0 370 184" role="img" aria-label="A red square inside a yellow tapered slot. The square touches one wall at a time.">
+<rect width="370" height="184" fill="#ffca64"/>
+<path id="slot" fill="#34575b"/>
+<path id="line" stroke="#fff9" stroke-dasharray="3 5" d="M1 71H370"/>
+<g id="tooth"><rect width="62" height="62" fill="#f35f3a" stroke="#ad381d" stroke-width="1"/><text x="31" y="39" text-anchor="middle" fill="#40251d" font-size="21">B</text></g>
+<text x="23" y="35" fill="#663d12" font-size="21">A</text></svg>
+<div id="space-labels" class="row"><span id="freeA"></span><span id="freeB"></span></div>
+<div id="space"><i></i><i></i><i></i></div>
+<p id="rule"></p>
+</div>
+</div></div>
+<div id="xform"></div>
+<p class="small" id="xdesc"></p>
+</section>
+<section class="split" id="count">
+<div>
+<div class="kicker">02 &nbsp; / &nbsp; Distance and turns</div>
+<h2>Why a straight exit takes so many turns</h2>
+<p>The graph measures the two rightward displacements. Moving red alone goes up. Moving yellow alone goes right. Their tooth confines the path to the green strip.</p>
+<p>The dashed diagonal moves both pieces at once. Under the one-piece rule the solution has to zigzag, even when the shuttles are almost touching.</p>
+<p id="interpret"></p>
+<p class="small">This graph isolates the aligned part of the trip. The full route keeps going straight for 96 mm even after some guides have ended. It gives an upper bound.</p>
+</div>
+<figure id="stair"><svg viewBox="0 0 360 354" role="img" aria-label="A staircase of one-body moves in the allowed diagonal strip"></svg>
+<div class="row"><label><input type="checkbox" id="zoom"> Magnify the first four strides</label></div>
+</figure>
+</section>
+<section id="compare-section" class="math split">
+<div>
+<div class="kicker">03 &nbsp; / &nbsp; Print clearance</div>
+<h2>What does 0.30 mm change?</h2>
+<p>The ideal cam limits the next slide to 8, 4, 1, then 1/128 mm. The printed cam has a flat tip and extra room. Each setting can pass some of that error on. The tooth also has 0.30 mm extra on each side.</p>
+<p>At four cams the exact puzzle needs at least <strong>1,021 steps</strong> even allowing tilt. The actual STL shapes have an explicit <strong>180-step</strong> route. At five cams their stride stops shrinking.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md#what-the-stls-actually-do">Check the clearance calculation ↗</a>
+</div>
+<div id="compare">
+<label>Cams <select id="depth"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+<p></p><div id="ideal-trips"></div><p id="ideal-note"></p>
+<div id="loose-trips"></div><p id="loose-note"></p>
+<p>Both figures count pairs of turns in the same 96 mm demonstration. One pair moves B, then A.</p>
+</div>
+</section>
+<section class="split" id="growth">
+<div><div class="kicker">04 &nbsp; / &nbsp; Growth</div>
+<h2>Two ways to shrink a gap</h2>
+<p>Start with 12 mm. In the earlier <a href="gate.html">squaring gate</a>, express travel in units of 24 mm. Squaring ½, then ¼, then ¹⁄₁₆ doubles the exponent each time. Taking reciprocals gives 2, 4, 16, 256, 65,536 and then 4,294,967,296.</p>
+<p>Here the exponent grows by successive odd numbers. Starting at the third cam, the 1 mm allowance is divided by 2<sup>7</sup>, then 2<sup>9</sup>, then 2<sup>11</sup>. The resulting gap is 2<sup>9−k²</sup> mm.</p>
+<p>There are <i>k</i> cams and <i>k</i> + 4 pieces. The ideal minimum grows as Θ(2<sup>k²</sup>). The plate and case dimensions stay fixed.</p><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md">Read the rigid-body argument ↗</a></div>
+<div class="tablebox"><table><thead><tr><th>Cams</th><th>This gap</th><th>Squaring gap</th></tr></thead><tbody id="gaps"></tbody></table>
+<p class="small">Both columns start with a 12 mm input. These are ideal allowances in millimetres. A small allowance limits how far a single shuttle can get ahead.</p></div>
+</section>
+<section class="split" id="files">
+<div><div class="kicker">05 &nbsp; / &nbsp; Prototype</div>
+<h2>Start with five pieces</h2>
+<p>Print the case, both shuttles, the head and one X slide. Add a Y slide underneath for the next size. Then alternate X and Y. Reuse every earlier part.</p>
+<div class="actions"><a class="button primary" href="files/stride.zip" download>STLs and move lists ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE-PRINT.md">Assembly guide ↗</a></div>
+<p class="small">The first set is about 69 g of PLA in the slicer. All six files passed offline slicing. No physical print has been tested. Support removal, friction and possible shortcuts remain unverified. Lists cover one to four cams.</p>
+<p><a href="scale.html">See a version with 6 mm stations and growing plates →</a></p>
+</div><figure><img src="img/stride.png" width="1380" height="1120" loading="lazy" alt="Two green and blue slides under the head in a fixed housing. The shuttles project to the right."></figure></section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/stride.py">CAD and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="stride.js"></script></body></html>

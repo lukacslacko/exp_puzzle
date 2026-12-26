@@ -24,6 +24,14 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 |---|---|
 |[![Guide and button](docs/img/key.png)](MONO.md)|[![Two-centre fan](docs/img/fan.png)](FAN.md)|
 
+## Quadratic exponent with a fixed catalogue
+
+[Two shuttles](STRIDE.md) use the same six shapes across all sizes. With k cams and N = k+4 pieces the minimum for exact solids is Θ(2^(k²)). At k=4 the ideal puzzle takes **at least 1,021 steps**. With the extra clearance in the actual STL files I can exhibit a **180-step route**. This makes the loss from printing visible. The prototype is sliced, untested in plastic.
+
+[Compare the two fits](https://lukacslacko.github.io/exp_puzzle/stride.html#motion) · [Print guide](STRIDE-PRINT.md) · [STLs and lists](https://lukacslacko.github.io/exp_puzzle/files/stride.zip) · [Counting poses](BOUNDS.md#do-many-states-force-small-moves)
+
+[![Two shuttles on the fixed housing](docs/img/stride.png)](https://lukacslacko.github.io/exp_puzzle/stride.html)
+
 ## Printable growth with larger plates
 
 [Open frames](SCALE.md) keep a 6 mm station pitch. Each size uses one repeated plate and a stand, both wider at larger sizes. With k interfaces and N = k+2 total pieces the ideal solution takes Θ(2^(k²)) steps. This relaxes the fixed-catalogue condition.
@@ -58,12 +66,14 @@ python -m puzzle.fan
 python -m puzzle.fan_check
 python -m puzzle.stair
 python -m puzzle.gate
+python -m puzzle.stride
+python -m puzzle.stride_pack
 python -m puzzle.scale
 python -m puzzle.packs
 python tests/check_files.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/stride.py`, `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
