@@ -3,11 +3,13 @@
 let band,grid;
 const choices={
   157:{name:'selector',span:157,length:36,pitch:3,starts:[-30,-16.5,3]},
+  195:{name:'identical',span:195,length:42,pitch:3,starts:[-30,-16.5,3]},
   245:{name:'selector-4',span:245,length:58,pitch:2.75,starts:[-52,-40.25,-23,5.25]}
 };
 {
   const args=new URLSearchParams(location.search);
   const k=+args.get('k'),span=+args.get('span'),size=+args.get('n');
+  if(span===195)document.getElementById('span').value=195;
   if(span===245||!span&&k===4)document.getElementById('span').value=245;
   if([1,2,3,4].includes(k))document.getElementById('m').value=2**k+1;
   if([2,3,4,5].includes(size))document.getElementById('n').value=size;
@@ -19,13 +21,15 @@ const spacing=()=>band.pitch;
 const bandOffset=(_,q)=>band.start+q*band.pitch;
 function selectBand(){
   const data=choices[+$('span').value];
-  $('m').options[3].disabled=data.span===157;
-  if(data.span===157&&+$('m').value===17)$('m').value=9;
+  $('m').options[3].disabled=data.span!==245;
+  if(data.span!==245&&+$('m').value===17)$('m').value=9;
   const k=$('m').selectedIndex+1;
   return {...data,k,start:data.starts[k-1]};
 }
 function showBand(){
-  $('pack').textContent=band.span+' mm ZIP ↓';
+  const same=band.span===195;
+  $('pack').textContent=same?'One shape ZIP ↓':band.span+' mm ZIP ↓';
+  $('base-detail').textContent=same?'Use '+(n+1)+' identical copies. The fixed copy is 42 mm east of centre.':'Use one stand and '+n+' moving plates.';
   $('pack').href='files/'+band.name+'.zip';
   const swatch=['#116a7a','#b94616','#675595','#9e413d'][band.k-1];
   $('spec').textContent=m+' sections · '+band.start+' to '+bandOffset(0,m)+' mm';
@@ -34,9 +38,11 @@ function showBand(){
   $('match').textContent='Use '+(band.k+1)+' plates';
   $('match').onclick=()=>{$('n').value=band.k+1;init();};
   $('levels').value=band.k;growth();
-  $('chosen').src='img/selector-'+(band.span===157?'tracks':'four')+'.png';
-  $('chosen').alt='The selectable grooves of the '+band.span+' mm plate, ordered from left to right';
-  $('setup').textContent='Use groove '+band.k+' from the left on all '+n+' plates. Feed each one in to '+bandOffset(0,m)+' mm. Continue the last insertion to '+bandOffset(0,m-1)+' mm.';
+  $('chosen').src=same?'img/identical-pair.png':'img/selector-'+(band.span===157?'tracks':'four')+'.png';
+  $('chosen').alt=same?'Opposite sides of the same copy. Three bent tracks and a red straight socket.':'The selectable grooves of the '+band.span+' mm plate, ordered from left to right';
+  $('chosen-caption').textContent=same?'Both faces of one 195 mm plate. Red marks the straight guide. The three bent tracks run from top to bottom.':'Underside of the selected plate. Colour highlights the channel floors. The pin enters at the top of this view.';
+  $('setup').textContent=(same?'Use the straight socket first. Then use bent groove '+band.k+' counting from the top.':'Use groove '+band.k+' from the left on every moving plate.')+' Insert to '+bandOffset(0,m)+' mm. Continue the last insertion to '+bandOffset(0,m-1)+' mm.';
+  $('origin').textContent=(same?'Measure from the midpoint of the fixed copy’s west edge.':'Measure from the stand centre.')+' Use signed offsets along each plate’s own exit direction. Pin up, mouths first, quarter turn counterclockwise per layer as seen from above.';
   installJumps();
   createMap();
 }
@@ -99,7 +105,9 @@ function growth(){
   let R=1n,F=1n;
   for(let i=1;i<=k;i++){R=b*R+b+1n;F+=R;}
   const boxes=2n*r**BigInt(k);
-  const pitch=k<=4?2.75:4/(k*(k-1)*Number(b+1n));
+  const same=band?.span===195;
+  const pitch=same?k<=3?3:3/(k*(k-1)*Number(b+1n)):k<=4?2.75:4/(k*(k-1)*Number(b+1n));
+  $('pitch-note').textContent=same?'The first three settings use the 195 mm plate. The rest assume the ideal one-shape surface.':'The first four settings use the 245 mm model’s spacing. The rest are projections for the ideal surface.';
   $('level').textContent=k;
   $('required').textContent=fmt(F+BigInt(k));
   $('stops').textContent='2 bottom stops · up to '+fmt(r)+' per upper plate';
@@ -111,3 +119,10 @@ function growth(){
   $('factor').textContent=fmt(b)+' changes of end per interface';
 }
 document.getElementById('levels').oninput=growth;
+function insertFirst(){
+  const v=64-(+document.getElementById('feed').value);
+  document.getElementById('upper-plan').setAttribute('transform','translate(0 '+(-v)+')');
+  document.getElementById('feed-distance').textContent=(v>0?'+':'')+v+' mm north coordinate';
+}
+document.getElementById('feed').oninput=insertFirst;
+insertFirst();

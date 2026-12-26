@@ -1,4 +1,4 @@
-"""Check 28 setups against the included lists and the clickable map."""
+"""Check 40 setups against the included lists and the clickable map."""
 import csv
 import os
 from pathlib import Path
@@ -7,6 +7,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from puzzle.selector import Selector,sections
+from puzzle.identical import Identical
 from puzzle.moves import solution,count
 
 base=os.getenv('PUZZLE_URL','http://127.0.0.1:8751/')
@@ -20,8 +21,8 @@ def check_pack(design):
             return archive.read(stem+'/'+name)
         assert not archive.testzip()
         assert data('LICENSE')==Path('LICENSE').read_bytes()
-        for tag in ('stand','plate'):
-            name=f'{stem}-{tag}.stl'
+        names=['identical.stl'] if stem=='identical' else [f'{stem}-{tag}.stl' for tag in ('stand','plate')]
+        for name in names:
             assert data(name)==(files/name).read_bytes()
         for k in range(1,len(design.zones)+1):
             m=sections(k)
@@ -52,13 +53,26 @@ def check_page(page):
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
-    for span in (157,245):
-        design=Selector(compact=span==157)
+    with ZipFile(files/'sample-bar.zip') as archive:
+        assert not archive.testzip()
+        for name in ('sample-bar.stl','sample-socket.stl'):
+            assert archive.read('sample-bar/'+name)==(files/name).read_bytes()
+    for span in (157,195,245):
+        design=Identical() if span==195 else Selector(compact=span==157)
         check_pack(design)
         page.goto(base+f'selector.html?span={span}&k=2#motion')
         page.wait_for_function('typeof models!=="undefined" && !!models',timeout=15000)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert page.evaluate('[n,band.span,steps.length-1]')==[3,span,53]
+        if span==195:
+            assert page.evaluate('models[1].pts.every(([x,y,z],i)=>{const a=models[0].pts[i];return a[0]===x+42&&a[1]===y&&a[2]===z;})')
+            assert page.evaluate('models[1].pts.length')>100
+            page.locator('#motion').screenshot(path='work/one-model.png')
+            page.locator('#offset').screenshot(path='work/one-guide.png')
+            page.evaluate("$('feed').value=85;insertFirst()")
+            assert page.locator('#feed-distance').inner_text().startswith('-21 mm')
+            page.locator('#offset').screenshot(path='work/one-inserted.png')
+            page.locator('#single').screenshot(path='work/one-pack.png')
         for k in range(1,len(design.zones)+1):
             m=sections(k)
             page.locator('#m').select_option(str(m))

@@ -93,11 +93,12 @@ function render(){
       lift=170*Math.max(0,(mix-.76)/.24);
     }else p[i]=m+(scaled?3*m+12:40-m)*(mix-.28)/.72;
   }
-  const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:8;
+  const same=selectable&&band.span===195;
+  const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:same?9:8;
   const height=n*pitch;
   if(models){
     const width=stair?161+4*n:fan?178:mono?155:2.98*w;
-    const focus=stair?[25+2*n,25+2*n,height*.5-4]:[0,0,height*.5-5];
+    const focus=stair?[25+2*n,25+2*n,height*.5-4]:[same?6:0,0,height*.5-5];
     view.begin([width,Math.max(width*.85,height+(fan?115:mono||stair?106:2.05*w))],focus);
     view.draw(models[0],v=>v,colors[0]);
     p.forEach((v,i)=>{
@@ -113,7 +114,7 @@ function render(){
         view.draw(models[1],([x,y,z])=>[x*c-y*s+(i%2?48:-48),x*s+y*c,z+pitch*(i+1)+(move.i===i?lift:0)],colors[i+1]);
         return;
       }
-      const axis=(i+Number(mono))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
+      const axis=(i+Number(mono||same))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
       const offset=multi?bandOffset(i,v):6*v-a;
       view.draw(models[1],([x,y,z])=>[(x+offset)*cos-y*sin,(x+offset)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
     });
@@ -175,6 +176,12 @@ async function init(){
         stl('files/stair-x.stl',([x,y,z])=>[z-21,y-14,6-x]),
         stl('files/stair-y.stl',([x,y,z])=>[x-14,z-21,6-y])]);
       if(rev===version){models=files;render();}
+      return;
+    }
+    if(selectable&&band.span===195){
+      const blade=await stl('files/identical.stl',([x,y,z])=>[42-z,y-97.5,x-21]);
+      const base={pts:blade.pts.map(([x,y,z])=>[x+42,y,z]),triangles:blade.triangles};
+      if(rev===version){models=[base,blade];render();}
       return;
     }
     if(mono){

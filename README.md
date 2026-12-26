@@ -6,6 +6,16 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 [![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
 
+## One shape with a quadratic exponent
+
+Use the **same shape even for the base**. Offset one copy 42 mm. Its crossbar fits a straight socket in the next copy. The remaining pins read a zigzag. Print the same file three, four or five times for 7, 53 or 1,335 ideal steps by changing the groove at each size.
+
+[One-shape ZIP](https://lukacslacko.github.io/exp_puzzle/files/identical.zip) · [5.7 g fit test](https://lukacslacko.github.io/exp_puzzle/files/sample-bar.zip) · [Setup diagram](https://lukacslacko.github.io/exp_puzzle/selector.html#offset) · [Watch five copies](https://lukacslacko.github.io/exp_puzzle/selector.html?span=195&k=3#motion) · [Guide and proof](IDENTICAL.md)
+
+[![The same plate, with the three selectable tracks underneath and a crossbar on top](docs/img/identical-pair.png)](https://lukacslacko.github.io/exp_puzzle/selector.html#single)
+
+The [ideal extension](IDENTICAL.md#one-fixed-shape-for-the-unlimited-construction) has N = k+2 copies of one fixed shape and takes asymptotically 2 · 2^(k²) steps. It needs a surface with **infinitely many grooves**. The printable version stops after three settings. It is an offline-sliced prototype, untested in plastic. Counts use ideal fits or a [stated small tilt condition](TRACK-PLAY.md#4-one-shape-including-the-base).
+
 ## Selectable difficulty with the same parts
 
 Use one groove throughout the stack. The [157 mm set](https://lukacslacko.github.io/exp_puzzle/files/selector.zip) supports 7, 53 and 1,335 steps by choosing a new groove each time you add a plate. The [245 mm set](https://lukacslacko.github.io/exp_puzzle/files/selector-4.zip) adds a fourth setting with 149,129 steps. That version uses only 18 working stops per upper plate, 2.75 mm apart. [A tilt condition](TRACK-PLAY.md) suffices for the counts with the supplied play. These are sliced prototypes, untested in plastic.
@@ -100,6 +110,8 @@ python -m puzzle.bands
 python -m puzzle.bands_pack
 python -m puzzle.selector
 python -m puzzle.selector_pack
+python -m puzzle.identical
+python -m puzzle.identical_pack
 python -m puzzle.packs
 python tests/check_files.py
 python tests/play.py
@@ -109,4 +121,4 @@ python -m http.server 8751 --bind 127.0.0.1 --directory docs
 
 Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands`, `-- selector` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

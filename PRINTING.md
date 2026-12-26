@@ -8,6 +8,7 @@ Start with the three-section crossed plates. Print one stand and two plates. A c
 
 ## Puzzles with a quadratic exponent
 
+* [Identical copies](IDENTICAL.md) use a 195 mm plate with a straight starter socket. Try the [5.7 g sample pair](https://lukacslacko.github.io/exp_puzzle/files/sample-bar.zip) before printing full copies.
 * [Selectable grooves](SELECTOR.md) use the same setting throughout the stack. Start with two plates and the 157 mm stand.
 * [Nested tracks](BANDS.md) use the same rails as the sample. Choose the 113 mm set for 57 steps or 245 mm for 1,659. Each set has one plate file and one stand file.
 * [Open frames](SCALE.md) use a different stand and plate for each size. Four pairs are available.

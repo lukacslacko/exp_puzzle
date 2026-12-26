@@ -4,6 +4,8 @@
 
 For fixed travel, the smallest spacing in this construction is Θ(2^(−k)/k²). The construction trades finite geometric complexity for this spacing. The [printable sets](SELECTOR.md) implement the first three or four settings. The infinite family has a Lipschitz surface with infinitely many features.
 
+The [offset-copy version](IDENTICAL.md#one-fixed-shape-for-the-unlimited-construction) gives the same count and spacing order with **one** fixed shape, including the stand.
+
 ## The counting question
 
 Delete any loop between equal complete configurations. At a minimum of S steps, all S+1 step boundaries are distinct, including the two endpoints. With n moving pieces and Bᵢ distinct poses per piece at those times,
