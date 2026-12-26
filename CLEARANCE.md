@@ -4,6 +4,8 @@
 
 An important version for puzzles that start in exact contact follows immediately. **Any puzzle solvable at nominal size admits a singly exponential one-piece solution after a uniform positive inset of its pieces**, for fixed size, inset and number of types. This does not bound the step count at nominal size.
 
+For a fixed catalogue described by polynomial equalities and inequalities, [the path-length refinement](LENGTH.md) improves the dependence on 1/ε from a power growing with N to the first power. The argument here allows arbitrary compact shapes.
+
 ## Statement
 
 Take N bounded compact rigid bodies of at most K types, each inside a ball of radius R about a chosen reference point. At most one body is fixed. Other copies of the same type can be interchanged in the goal. The goal is full separation in otherwise empty three-dimensional space. Let 0 < ε ≤ R.
