@@ -86,8 +86,19 @@ def play(page,w):
     assert page.locator('#freeB').inner_text()=='B can gain 4 mm'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     if w==1200:meshes(page);paths(page)
-    for name in ('motion','count'):
+    for name in ('motion','count','cam'):
         page.locator('#'+name).screenshot(path=f'work/stride-{name}-{w}.png')
+    for shape in ('ideal','print','square'):
+        page.locator('#profile').select_option(shape)
+        for k in range(1,7):
+            exact=limit(k) if shape=='ideal' else [8.30,4.60,1.75,.55,.3,.3][k-1] if shape=='print' else 24/(2**(2**k))
+            top=page.evaluate("parseFloat($('output-mm').textContent)")
+            if exact>.0001:assert abs(top-exact)<1e-6,(shape,k,top,exact)
+            else:assert '10' in page.locator('#output-mm').inner_text()
+            if k<6:page.locator('#feed').click()
+        assert page.locator('#feed').is_disabled()
+    page.locator('#restart-cam').click()
+    assert page.locator('#output-mm').inner_text()=='6 mm'
     page.locator('#speed').select_option('40')
     page.locator('#next').click()
     page.wait_for_function('t===5')

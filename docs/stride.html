@@ -43,9 +43,17 @@ tr[data-k].selected{background:#e2ede5}
 #files figure{max-width:475px;margin:auto}
 #motion .panel{padding:0}
 @media(max-width:800px){#motion .playground{grid-template-columns:1fr}.stage{min-height:285px}.hero img{max-height:285px}#options{padding:10px}#options select{margin-left:2px}#motion .controls{gap:5px}#motion .controls button{padding:8px}#direction{margin:0}#detail p{font-size:13px}}
+#cam-canvas{padding:10px 15px 20px;background:#eeefe6;border-radius:12px}
+#cam-canvas svg{width:100%;margin:auto;display:block;max-width:440px;font-size:13px;fill:var(--ink)}
+#cam-canvas .row{justify-content:center;gap:8px}
+#cam-canvas input{margin:.65rem 0 1.2rem}
+#reading b{font:1.75rem Georgia,serif}
+#reading{margin:1rem 0;justify-content:start;gap:15px 30px}
+#profile-desc{min-height:3.1em}
+#cam-plot text{fill:#4a6364}
 </style></head>
 <body>
-<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#count">Counting</a><a href="#files">Print files</a><a href="scale.html">Open frames</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md">Proof ↗</a></nav></header>
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#count">Counting</a><a href="#cam">Cam</a><a href="#files">Print files</a><a href="scale.html">Open frames</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md">Proof ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 6 fixed shapes</div>
@@ -124,8 +132,34 @@ tr[data-k].selected{background:#e2ede5}
 <p>Both figures count pairs of turns in the same 96 mm demonstration. One pair moves B, then A.</p>
 </div>
 </section>
+<section class="split" id="cam">
+<div>
+<div class="kicker">04 &nbsp; / &nbsp; The cam</div>
+<h2>How does a slide set the next one?</h2>
+<p>Look into the underside of a slide. The one below puts its square pin at the input position. The upper slide can move until the corner of the pin meets the sloping wall. That height becomes the input to the next cam.</p>
+<div class="row small"><label>Profile <select id="profile"><option value="ideal">Two shuttles</option><option value="square">Squaring</option><option value="print">STL clearance</option></select></label><span>Cam <b id="iteration"></b></span></div>
+<div class="row small" id="reading"><div>Input<br><b id="input-mm"></b></div><div>Output<br><b id="output-mm"></b></div></div>
+<p class="small" id="profile-desc"></p>
+</div>
+<figure id="cam-canvas">
+<svg viewBox="0 0 368 286" id="cam-plot" role="img" aria-label="The upper left corner of the lower pin constrains the travel of the upper slide">
+<rect x="55" y="15" width="272" height="246" fill="#18383c"/>
+<path id="cam-fill" fill="#d0dfd3"/>
+<path id="cam-outline" stroke="#068774" stroke-width="2.5" fill="none"/>
+<g fill="none" stroke="#527b79" stroke-width="1" opacity=".8"><path d="M55 15V261 M55 193H327"/><path stroke-dasharray="2 6" d="M55 57H327M55 125H327M123 15V261 M191 15V261 M259 15V261"/></g>
+<g text-anchor="end"><text x="45" y="198">0</text><text x="45" y="130">4</text><text x="45" y="62">8</text></g>
+<text x="26" y="31">↑</text><text x="12" y="174" transform="rotate(-90 12 174)">Output (mm)</text>
+<g text-anchor="middle"><text x="55" y="279">0</text><text x="123" y="279">4</text><text x="191" y="279">8</text><text x="259" y="279">12</text></g>
+<text x="106" y="48">Cam wall</text>
+<path id="cam-guides" stroke="#bceadf" stroke-dasharray="4 4" fill="none"/>
+<g id="cam-pin"><rect width="68" height="68" fill="#ffb745" rx=".15"/><circle r="4.3" fill="#da472a" stroke="#fff"/><text x="34" y="40" text-anchor="middle" style="fill:#462708;font-size:15px">Pin</text></g>
+</svg>
+<label for="pin-x" class="small">Input position (mm)</label><input id="pin-x" type="range" min="0" max="12" step=".001" value="12">
+<div class="row"><button id="restart-cam">Reset</button><button class="primary" id="feed">Use output as input →</button></div>
+</figure>
+</section>
 <section class="split" id="growth">
-<div><div class="kicker">04 &nbsp; / &nbsp; Growth</div>
+<div><div class="kicker">05 &nbsp; / &nbsp; Growth</div>
 <h2>Two ways to shrink a gap</h2>
 <p>Start with 12 mm. In the earlier <a href="gate.html">squaring gate</a>, express travel in units of 24 mm. Squaring ½, then ¼, then ¹⁄₁₆ doubles the exponent each time. Taking reciprocals gives 2, 4, 16, 256, 65,536 and then 4,294,967,296.</p>
 <p>Here the exponent grows by successive odd numbers. Starting at the third cam, the 1 mm allowance is divided by 2<sup>7</sup>, then 2<sup>9</sup>, then 2<sup>11</sup>. The resulting gap is 2<sup>9−k²</sup> mm.</p>
@@ -134,12 +168,13 @@ tr[data-k].selected{background:#e2ede5}
 <p class="small">Both columns start with a 12 mm input. These are ideal allowances in millimetres. A small allowance limits how far a single shuttle can get ahead.</p></div>
 </section>
 <section class="split" id="files">
-<div><div class="kicker">05 &nbsp; / &nbsp; Prototype</div>
+<div><div class="kicker">06 &nbsp; / &nbsp; Prototype</div>
 <h2>Start with five pieces</h2>
 <p>Print the case, both shuttles, the head and one X slide. Add a Y slide underneath for the next size. Then alternate X and Y. Reuse every earlier part.</p>
 <div class="actions"><a class="button primary" href="files/stride.zip" download>STLs and move lists ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE-PRINT.md">Assembly guide ↗</a></div>
 <p class="small">The first set is about 69 g of PLA in the slicer. All six files passed offline slicing. No physical print has been tested. Support removal, friction and possible shortcuts remain unverified. Lists cover one to four cams.</p>
+<p><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CLEARANCE.md">Why uniform clearance limits growth ↗</a></p>
 <p><a href="scale.html">See a version with 6 mm stations and growing plates →</a></p>
 </div><figure><img src="img/stride.png" width="1380" height="1120" loading="lazy" alt="Two green and blue slides under the head in a fixed housing. The shuttles project to the right."></figure></section>
 </main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/stride.py">CAD and checks ↗</a></footer>
-<script src="viewer.js"></script><script src="stride.js"></script></body></html>
+<script src="viewer.js"></script><script src="stride.js"></script><script src="cam.js"></script></body></html>

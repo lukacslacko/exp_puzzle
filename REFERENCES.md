@@ -9,6 +9,11 @@ The links below point to the authors or to descriptions. No third-party puzzle f
 * The compendium cites **Hyper-Exponential Puzzles**, [Cubism For Fun 127, July 2025, pp. 10–13](https://sicherman.net/cff-contents.html), by Oskar van Deventer, Hirokazu Iwasawa, Bram Cohen and Jaap Scherphuis, reference [25 in its bibliography](https://puzzles.schwandtner.info/compendium/references.html#25). I have not verified the full argument in that issue. In particular I would not infer a rate such as n! from small counts alone.
 * [Hearn and Demaine, Theoretical Computer Science (2005)](https://erikdemaine.org/papers/NCL_TCS/) establish PSPACE-completeness results for sliding-block problems with simple pieces. Decision complexity alone does not give a superexponential shortest path or enforce the physical disassembly condition.
 
+## Narrow gaps and separation
+
+* B. Chazelle, T. Ottmann, E. Soisalon-Soininen and D. Wood, [The Complexity and Decidability of Separation, ICALP 1984, §3 and Fig. 3.1](https://www.cs.princeton.edu/~chazelle/pubs/ComplexDecidability.pdf#page=5), give a particularly relevant precedent. Two U-shaped planar pieces have to alternate through a narrow gap. Its width can force an arbitrarily high move count with fixed edge count. They study planar cardinal-direction moves. In [Two shuttles](STRIDE.md) the width comes from a stack of cams with a fixed catalogue and the argument allows full rigid motion. Their term “loose” refers to absence of certain directed contact cycles. It differs from a [uniform clearance throughout a solution](CLEARANCE.md).
+* [Computational Design of High-level Interlocking Puzzles, §3](https://sutd-cgl.github.io/supp/Publication/projects/2022-SIGGRAPH-High-LevelPuzzle/download/2022-SIGGRAPH-High-LevelPuzzle.pdf#page=4) is useful for comparing disassembly graphs. It treats some joint motions as one move and studies the first removable subassembly.
+
 ## Economical exponential mechanisms
 
 * [Goh Pit Khiam on n-ary mechanisms](https://puzzles.schwandtner.info/compendium/extras/Design%20of%20N-ary%20Mechanical%20Puzzles%2015122014.pdf) explains the relation to Gray codes, sequential gates and synchronizing bars. An n-state digit is a logical description. It need not be one independent physical piece.
