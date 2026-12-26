@@ -150,9 +150,39 @@ def scale():
     shot('tracks',1230,1300,341,(14,-91,435),(0,25,0))
 
 
+def stride():
+    def case():
+        part('stride-case',palette[0],(7.5,-2.5,6.25),(0,-90,0),bevel=.22)
+
+    def sliders(x=0,b=0,y=-8,lift=0):
+        part('stride-A','f6b640',(x,y-18,3),(0,0,0),bevel=.22)
+        part('stride-B','e24931',(b,-16,10+lift),(0,-90,0),bevel=.21)
+
+    def stack(p,space=12):
+        part('stride-head','218d78',(12,p[0],-4),(-90,0,0),bevel=.22)
+        for j,t in enumerate(p[1:],1):
+            z=-6.5-space*j
+            if j%2:
+                part('stride-X','1ba4a6',(t,12,z),(0,90,0),bevel=.2)
+            else:
+                part('stride-Y','3271a4',(12,t,z),(-90,0,0),bevel=.2)
+
+    start()
+    case()
+    sliders(21,25,4)
+    stack([4,8,12])
+    shot('stride',1380,1120,175,(177,-240,144),(11,-1,-9))
+    start()
+    sliders(2,2,8,20)
+    stack([8,12],26)
+    shot('stride-open',1180,1240,148,(174,-281,173),(7,1,-1))
+
+
 if __name__ == '__main__':
     import sys
-    if 'scale' in sys.argv:
+    if 'stride' in sys.argv:
+        stride()
+    elif 'scale' in sys.argv:
         scale()
     elif 'stair' in sys.argv:
         staircase()
