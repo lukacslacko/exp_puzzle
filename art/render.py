@@ -107,9 +107,24 @@ def fan():
             shot(name,1300,1120,199,(-132,-220,190),(0,0,13))
 
 
+def mono():
+    start()
+    part('mono',palette[0],(19,0,-7.25),(0,-90,0))
+    for i in range(1,5):
+        d=math.radians(90*i)
+        part('mono',palette[i],(-9*round(math.cos(d)),-9*round(math.sin(d)),8*i-7.25),(0,-90,90*i))
+    shot('mono',1300,1060,179,(157,-259,176),(3,0,9))
+    start()
+    part('mono',palette[1],(0,0,0),(0,90,0))
+    part('mono',palette[3],(55,0,0),(0,-90,0))
+    shot('key',1200,1000,164,(90,-140,260),(28,0,0))
+
+
 if __name__ == '__main__':
     import sys
-    if 'fan' in sys.argv:
+    if 'mono' in sys.argv:
+        mono()
+    elif 'fan' in sys.argv:
         fan()
     else:
         cross()
