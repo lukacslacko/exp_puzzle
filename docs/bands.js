@@ -45,30 +45,11 @@ function bandSchedule(n){
 function showBand(){
   $('pack').href='files/'+band.name+'.zip';
   $('pack').textContent=band.span+' mm ZIP ↓';
-  $('jump').max=steps.length-1;
-  $('jump').onchange=()=>{
-    if($('jump').value!=='')go(pointOnPath(Math.max(0,Math.min(steps.length-1,Math.round(+$('jump').value)))));
-  };
-  $('jump').onkeydown=e=>{if(e.key==='Enter')$('jump').blur();};
-  $('top').onclick=()=>{
-    const k=nextTop();
-    if(k!==undefined)go(k);
-  };
+  installJumps();
   $('levels').value=n-1;growth();
   $('which').innerHTML='<option value="0">All tracks</option>'+band.limits.slice(1).map((_,i)=>
     '<option value="'+(i+1)+'">'+lastStation(i+1)+' sections</option>').join('');
   $('which').onchange=render;
-}
-function nextTop(){
-  if(direction()===1)return steps.top.find(t=>t>at);
-  const t=steps.top.slice().reverse().find(t=>t-1<at);
-  return t===undefined?undefined:t-1;
-}
-function updateSize(progress){
-  if(document.activeElement!==$('jump'))$('jump').value=Math.floor(progress);
-  const next=nextTop();
-  $('top').disabled=next===undefined;
-  $('top').textContent=next===undefined?'No more top moves':'Top plate → step '+pointOnPath(next).toLocaleString('en-US');
 }
 // Overlay pin positions from successive layers on ONE copy of the plate.
 // In these coordinates u=-Y is horizontal and v=-X runs up the page.

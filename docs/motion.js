@@ -4,6 +4,8 @@ const fan=document.body.dataset.puzzle==='fan';
 const mono=document.body.dataset.puzzle==='mono';
 const scaled=document.body.dataset.puzzle==='scale';
 const graded=document.body.dataset.puzzle==='bands';
+const selectable=document.body.dataset.puzzle==='selector';
+const multi=graded||selectable;
 const stair=document.body.dataset.puzzle==='stair';
 const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
@@ -75,14 +77,14 @@ function drawTracks(p){
 function render(){
   if(!steps)return;
   const end=steps.length-1, index=Math.floor(at), next=Math.min(end,index+1);
-  const f=at-index, mix=f*f*(3-2*f), p=state(index).p.slice(), a=m*3,w=graded?band.span/2:6*m+(scaled?19.5:22.5);
+  const f=at-index, mix=f*f*(3-2*f), p=state(index).p.slice(), a=m*3,w=multi?band.span/2:6*m+(scaled?19.5:22.5);
   const backwards=(sign||direction())<0;
   const move=state(next), current=backwards?state(Math.ceil(at)):move;
   let lift=0;
   if(f>0){
     const i=move.i;
     if(move.t!==Infinity)p[i]+=(move.t-p[i])*mix;
-    else if(graded){
+    else if(multi){
       const far=lastStation(i);
       p[i]=mix<.28?p[i]+(far-p[i])*mix/.28:far+(mix-.28)/.72*3*w/spacing(i);
     }else if(mix<.28)p[i]+=(m-p[i])*mix/.28;
@@ -112,7 +114,7 @@ function render(){
         return;
       }
       const axis=(i+Number(mono))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
-      const offset=graded?bandOffset(i,v):6*v-a;
+      const offset=multi?bandOffset(i,v):6*v-a;
       view.draw(models[1],([x,y,z])=>[(x+offset)*cos-y*sin,(x+offset)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
     });
     view.end();
@@ -121,7 +123,8 @@ function render(){
   const progress=pointOnPath(at);
   $('now').textContent=(sign*direction()<0?Math.ceil(progress):Math.floor(progress)).toLocaleString('en-US');
   $('total').textContent='of '+end.toLocaleString('en-US')+' steps';
-  if(scaled||graded)updateSize(progress);
+  if(scaled||multi)updateSize(progress);
+  if(selectable)mapMarker(index);
   $('time').value=Math.round(progress);
   $('prev').disabled=$('first').disabled=progress===0;
   $('next').disabled=$('last').disabled=progress===end;
@@ -134,7 +137,7 @@ function render(){
     const target=backwards?state(Math.ceil(at)-1).p[i]:current.t;
     const what=noun+' '+(i+1);
     const insert=backwards&&current.t===Infinity;
-    const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target+(graded?' ('+bandOffset(i,target)+' mm)':'');
+    const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target+(multi?' ('+bandOffset(i,target)+' mm)':'');
     $('action').textContent=(f?'In motion · ':'Next · ')+text;
   }
 }
@@ -157,11 +160,11 @@ async function init(){
   const rev=++version;
   n=+$('n').value;m=+$('m').value;
   if(scaled)m=2**(n-1)+1;
-  if(graded){band=selectBand();n=+$('n').value;}
-  const name=graded?band.name:scaled?'scale-'+(n-1):m===3?'cross':'five',w=graded?band.span/2:6*m+(scaled?19.5:22.5),l=graded?band.length:3*m+(scaled?6:9);
-  steps=graded?bandSchedule(n):scaled?indexedSchedule(n,m):schedule(n,m);
+  if(multi){band=selectBand();n=+$('n').value;m=+$('m').value;}
+  const name=multi?band.name:scaled?'scale-'+(n-1):m===3?'cross':'five',w=multi?band.span/2:6*m+(scaled?19.5:22.5),l=multi?band.length:3*m+(scaled?6:9);
+  steps=graded?bandSchedule(n):(scaled||selectable)?indexedSchedule(n,m):schedule(n,m);
   if(scaled)showSize(n-1,steps);
-  if(graded)showBand();
+  if(multi)showBand();
   if(steps.length!==(graded?Number(bandCount(n-1).total):count(n,m))+1)throw Error('schedule mismatch');
   $('time').max=steps.length-1;
   models=null;go(pointOnPath(0));
@@ -201,7 +204,7 @@ $('time').oninput=e=>go(pointOnPath(+e.target.value));
 $('export').onclick=()=>{
   const textStation=t=>Number.isFinite(t)?t:'out';
   const unit=fan?'degrees':'mm';
-  const coordinate=(t,i)=>Number.isFinite(t)?graded?bandOffset(i,t):(fan?8:6)*(t-m/2):'out';
+  const coordinate=(t,i)=>Number.isFinite(t)?multi?bandOffset(i,t):(fan?8:6)*(t-m/2):'out';
   const lines=['step,'+noun+',action,from_station,to_station,from_'+unit+',to_'+unit];
   for(let j=1;j<steps.length;j++){
     const from=pointOnPath(j-1),to=pointOnPath(j);
@@ -211,13 +214,14 @@ $('export').onclick=()=>{
   }
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'}));
-  link.download=[document.body.dataset.puzzle||'cross',n,m,direction()===1?'out':'in'].join('-')+'.csv';
+  link.download=[multi?band.name:document.body.dataset.puzzle||'cross',n,m,direction()===1?'out':'in'].join('-')+'.csv';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
-if(scaled||graded)growth();
+if(selectable)$('span').onchange=init;
+if(scaled||multi)growth();
 else $('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono||stair?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();
 if($('five-link')){

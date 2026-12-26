@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selectable grooves · Exponential puzzles</title>
+<meta name="description" content="One stand, one plate file. Set the difficulty during assembly. Explore the complete map of stop combinations, from 7 to 149,129 steps.">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{grid-template-columns:1fr 1.12fr}.hero p{max-width:39ch}
+.panel{padding:0}.stage{min-height:435px}
+#tracks{justify-content:space-between;margin:14px 0}
+#tracks svg{max-width:115px;width:calc(25% - 6px)}
+#jump{background:var(--paper);border:1px solid #879a97;font:inherit;width:105px;border-radius:6px;color:var(--ink);padding:8px}
+#top{font-size:13px}#mult{font-size:1.55rem;font-weight:450;display:block;margin:.5rem 0}
+.formula{line-height:1.3!important;font-size:clamp(2rem,4vw,3rem)!important}
+#required{display:block;font:clamp(1.45rem,3vw,2.4rem)/1.2 Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.02em;color:#ffcb6f}
+#counter{background:#ffffff0d;border:1px solid #ffffff3b;padding:clamp(15px,3vw,24px);border-radius:8px;min-width:0}
+#counter p{font-size:15px;margin-bottom:0}#counter .small{color:#c3dfda}
+#levels{accent-color:#ffc35c} #numbers{align-items:start}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.stage{min-height:310px}#top{padding:7px}.row{gap:9px}#jump{width:85px}}
+
+#mode{margin-top:12px}#spec{border-left:6px solid;padding-left:9px}
+#match{font-size:13px;min-height:33px;padding:4px 10px}
+#cue{font-size:16px}#tracks{justify-content:space-evenly}
+#map{position:relative;aspect-ratio:2.08;margin:14px 0}
+#grid{cursor:crosshair;touch-action:pan-y}
+#marker{position:absolute;background:#ed5625;width:13px;aspect-ratio:1;border:2px solid white;box-shadow:0 0 0 1px #593226;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#ratio{font-size:1.55rem;font-variant-numeric:tabular-nums}
+#occupied{font-size:1.1rem;font-weight:650}
+#scrub{margin:6px 0}#tuple{display:block;min-height:1.6em}
+#stops{margin-top:16px}
+#bar{height:13px;background:#627476;margin:12px 0;border-radius:4px;overflow:hidden}
+#fill{height:100%;background:#76dcc0}#fraction{font-weight:550;color:#a8ffdf}
+#numbers .formula{font-size:clamp(2rem,4vw,2.7rem)!important;margin:1.1rem 0}
+#files figure{max-width:100%}#files figure img{margin:15px 0}
+#files table{white-space:nowrap}#files th,#files td{padding-right:10px}
+@media(max-width:450px){#motion .panel .row:first-child{gap:4px}#motion .panel .row:first-child select{padding:4px;margin-left:2px}.controls button{min-width:32px}.controls #play{min-width:55px}#cue{font-size:14px}#occupied{font-size:16px}}
+</style></head>
+<body data-puzzle="selector">
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#positions">Stop map</a><a href="#files">Print files</a><a href="#numbers">Step count</a></nav></header>
+<main>
+<section class="hero"><div>
+<div class="kicker">Sliding puzzle &nbsp; / &nbsp; 2 shapes</div>
+<h1>Selectable grooves</h1>
+<p>Print one stand and identical plates. Choose the difficulty by selecting a groove for all the pins. The same three plates take <b>21</b>, <b>53</b> or <b>165</b> steps.</p>
+<div class="actions"><a class="button primary" href="#motion">Choose a groove ↓</a><a href="#files">Print files ↓</a></div>
+</div><img src="img/selector.png" width="1340" height="1050" alt="Four crossed plates with three parallel sets of viewing holes on the top surface."></section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Solution</div>
+<h2>Use the same groove on every plate</h2>
+<p>Set the span, number of plates and groove. Each diagram shows one pin in the plate above. The first plate sits on the stand. To change grooves in a real puzzle, take it apart first.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the selected print files"></canvas></div>
+<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Span <select id="span"><option value="157">157 mm</option><option value="245">245 mm</option></select></label>
+<label>Groove <select id="m"><option value="3">1</option><option value="5" selected>2</option><option value="9">3</option><option value="17">4</option></select></label></div>
+<div class="row small" id="mode"><span id="spec"></span><button id="match"></button></div>
+<div class="row"><label class="direction"><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label><button id="export">Move list ↓ CSV</button></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" aria-label="Next step">→</button><button id="last" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="8">8×</option><option value="64">64×</option><option value="2048">2048×</option></select></div>
+<div class="row small" style="margin-top:10px"><label>Step <input id="jump" type="number" min="0" value="0"></label><button id="top"></button></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="tracks"></div>
+<div class="actions small"><a id="pack" href="files/selector.zip" download>157 mm ZIP ↓</a><a href="#positions">All stop combinations ↓</a></div>
+</div></div>
+</section>
+<section class="split" id="positions"><div>
+<div class="kicker">02 &nbsp; / &nbsp; Working positions</div>
+<h2>How many combinations get used?</h2>
+<p>Each cell represents one list of stops, read from the bottom plate up. The bottom plate only stops at the two ends. Each higher one can stop at an end or between sections.</p>
+<p>The map covers the solution up to the first removal. Dark green cells occur early, light green ones later. Grey cells are unused and can include impossible positions. Select a green cell to jump to it.</p>
+<a href="#motion">Inspect the selected pose ↑</a>
+</div>
+<div>
+<div class="row"><span id="occupied"></span><span id="ratio"></span></div>
+<div class="small" id="space"></div>
+<div id="map"><canvas id="grid" aria-label="All combinations of stops coloured by when the solution visits them"></canvas><span id="marker"></span></div>
+<label for="scrub" class="small">Working positions in disassembly order</label>
+<input id="scrub" type="range" min="0" value="0">
+<output id="tuple" class="small" for="scrub"></output>
+<span class="small" id="dimensions"></span>
+</div>
+</section>
+<section class="split" id="files"><div>
+<div class="kicker">03 &nbsp; / &nbsp; Print files</div>
+<h2>One plate file per size</h2>
+<p>The 157 mm plate has three grooves. The 245 mm plate adds a fourth. Each ZIP includes a stand, one plate to repeat, illustrated setup and move lists for two to five plates at every setting.</p>
+<div class="tablebox"><table><thead><tr><th>Groove</th><th>Sections</th><th>Plates</th><th>Steps</th><th>Files</th></tr></thead><tbody>
+<tr><td><a href="?k=1#motion">1</a></td><td>3</td><td>2</td><td>7</td><td><a href="files/selector.zip" download>157 mm ↓</a></td></tr>
+<tr><td><a href="?k=2#motion">2</a></td><td>5</td><td>3</td><td>53</td><td><a href="files/selector.zip" download>157 mm ↓</a></td></tr>
+<tr><td><a href="?k=3#motion">3</a></td><td>9</td><td>4</td><td>1,335</td><td><a href="files/selector.zip" download>157 mm ↓</a></td></tr>
+<tr><td><a href="?k=4#motion">4</a></td><td>17</td><td>5</td><td>149,129</td><td><a href="files/selector-4.zip" download>245 mm ↓</a></td></tr>
+</tbody></table></div>
+<p class="small">Offline estimates include support and brim. Four plates and the small stand use about 215 g of PLA. Five plates and the large stand use about 551 g. No physical print has been tested. The counts hold for exact fits and for the supplied clearance under a <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/TRACK-PLAY.md">small tilt condition</a>.</p>
+<div class="actions"><a href="files/fit.zip" download>Rail sample ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/SELECTOR.md">Full setup and counts ↗</a></div>
+</div>
+<figure><img id="chosen" src="img/selector-tracks.png" width="1450" height="820" alt="The three grooves of the smaller plate."><figcaption>Underside of the selected plate. Colour highlights the channel floors. The pin enters at the top of this view.</figcaption>
+<p id="setup"></p>
+<p class="small">Offsets are signed distances from the stand centre along each plate’s own exit direction. Pin up, mouths first, quarter turn counterclockwise per layer as seen from above.</p></figure>
+</section>
+<section id="numbers" class="math split">
+<div><div class="kicker">04 &nbsp; / &nbsp; Exact geometry</div>
+<h2>2<sup>k</sup> returns at each of <i>k</i> levels</h2>
+<p>Set every plate to groove <i>k</i> and use <i>k</i> + 1 plates. Each full trip from one end to the other requires 2<sup>k</sup> traversals by the plate below. At the bottom the counts multiply.</p>
+<div class="formula">(2<sup>k</sup>)<sup>k</sup> = 2<sup>k²</sup></div>
+<p>Each upper plate has at most 2<sup>k</sup> + 2 working stops. The fraction of their combinations used by a shortest solution approaches 100%.</p>
+<p>The infinite version uses a single <a href="bands.html#relief">pointed pin and surface</a> with arbitrarily fine grooves. The printable versions end at groove 3 or 4. Adding plates at a fixed setting gives ordinary exponential growth.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/POSITIONS.md">Counting and precision proof ↗</a>
+</div>
+<div id="counter">
+<label for="levels">Groove and interface count &nbsp; <b id="level">2</b></label>
+<input id="levels" type="range" min="1" max="18" value="2">
+<div id="figures" class="small"></div><div id="factor" class="small"></div>
+<p>Bottom plate alone &nbsp; ≥ 2<sup id="power"></sup> strokes</p>
+<p>All steps including removals</p><output id="required" for="levels"></output>
+<p id="stops"></p>
+<p>Stop combinations used &nbsp; <output id="fraction" for="levels"></output></p>
+<div id="bar"><div id="fill"></div></div>
+<p>Spacing between stops &nbsp; <strong id="pitch"></strong></p>
+<p class="small">The first four settings use the 245 mm model’s spacing. The rest are projections for the ideal surface.</p>
+</div></section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/selector.py">CAD and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="jumps.js"></script><script src="selector.js"></script><script src="motion.js"></script>
+</body></html>

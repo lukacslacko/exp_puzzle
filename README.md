@@ -6,6 +6,16 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 [![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
 
+## Selectable difficulty with the same parts
+
+Use one groove throughout the stack. The [157 mm set](https://lukacslacko.github.io/exp_puzzle/files/selector.zip) supports 7, 53 and 1,335 steps by choosing a new groove each time you add a plate. The [245 mm set](https://lukacslacko.github.io/exp_puzzle/files/selector-4.zip) adds a fourth setting with 149,129 steps. That version uses only 18 working stops per upper plate, 2.75 mm apart. [A tilt condition](TRACK-PLAY.md) suffices for the counts with the supplied play. These are sliced prototypes, untested in plastic.
+
+[![Underside of one plate with the three selectable tracks highlighted](docs/img/selector-tracks.png)](https://lukacslacko.github.io/exp_puzzle/selector.html)
+
+[Choose a groove](https://lukacslacko.github.io/exp_puzzle/selector.html#motion) · [Inspect the stop combinations](https://lukacslacko.github.io/exp_puzzle/selector.html#positions) · [Print and assembly guide](SELECTOR.md) · [Position-count proof](POSITIONS.md)
+
+With an infinite relief on the same pair of shapes the working positions are close to the counting limit. For k interfaces each upper plate uses at most 2^k+2 stops and the solution uses an asymptotic fraction one of the combinations. A fixed finite menu only gives finitely many of the settings.
+
 ## One plate with multiple scales
 
 [Nested tracks](BANDS.md) force **2 × 8 × 32 = 512** complete bottom strokes within a repeat of the top plate. The factors multiply down the stack, even with simultaneous motion. Each plate has all the grooves. Its position decides which one is used.
@@ -88,12 +98,15 @@ python -m puzzle.stride_pack
 python -m puzzle.scale
 python -m puzzle.bands
 python -m puzzle.bands_pack
+python -m puzzle.selector
+python -m puzzle.selector_pack
 python -m puzzle.packs
 python tests/check_files.py
 python tests/play.py
+python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py`, `python tests/bands.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands`, `-- selector` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

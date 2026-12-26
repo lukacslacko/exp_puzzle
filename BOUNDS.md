@@ -4,6 +4,8 @@ There are two distinct quantifiers. With a fixed number of types **per size**, a
 
 ## Do many states force small moves?
 
+[Selectable grooves](POSITIONS.md) give an explicit near-saturating example. The minimum grows like 2^(k²), while each of the k+1 moving pieces has at most 2^k+2 working stops in the exhibited optimal path.
+
 Take a shortest solution of S steps in a fixed frame. Sample only the S+1 step boundaries. If any two complete poses coincide the intervening loop can be deleted. Temporarily label the n moving pieces. If piece i visits Bᵢ different poses at those samples, then
 
     S + 1 ≤ B₁ B₂ … Bₙ,     max Bᵢ ≥ (S+1)^(1/n).

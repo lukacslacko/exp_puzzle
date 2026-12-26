@@ -8,11 +8,12 @@ Start with the three-section crossed plates. Print one stand and two plates. A c
 
 ## Puzzles with a quadratic exponent
 
+* [Selectable grooves](SELECTOR.md) use the same setting throughout the stack. Start with two plates and the 157 mm stand.
 * [Nested tracks](BANDS.md) use the same rails as the sample. Choose the 113 mm set for 57 steps or 245 mm for 1,659. Each set has one plate file and one stand file.
 * [Open frames](SCALE.md) use a different stand and plate for each size. Four pairs are available.
 * [Two shuttles](STRIDE-PRINT.md) use a separate set of parts and steeper clearance requirements. A shortcut is known with the nominal allowances in those files.
 
-Follow the linked guides for estimates, print orientations and clearance assumptions. The figures for these three families are separate from the table below.
+Follow the linked guides for estimates, print orientations and clearance assumptions. The figures for these families are separate from the table below.
 
 ## Slicer estimates per part
 
