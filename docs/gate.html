@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squaring gate · Exponential puzzles</title>
+<link rel="stylesheet" href="style.css">
+<style>
+article{max-width:780px;padding:2.6rem 0}article p{font-size:1.2rem}
+#detail{background:#16353a;color:#fff;padding:1rem;border-radius:10px;margin-top:1.1rem}
+#detail svg{width:100%;display:block}
+#detail .row{font-size:13px}
+#detail p{color:#d7e5df;font-size:14px}
+#lead{font-size:2rem;line-height:1.2;margin:.5em 0;letter-spacing:-.03em}
+#lead b{color:var(--red)}
+#sizes{padding:1.5rem;background:var(--warm);border-radius:8px}
+#sizes table{font-variant-numeric:tabular-nums}
+.stage{min-height:480px}
+@media(max-width:800px){.stage{min-height:345px}#lead{font-size:1.55rem}}
+</style></head>
+<body>
+<header><a href="./">Exponential puzzles</a><nav><a href="./">Crossed plates</a><a href="mono.html">One shape</a><a href="fan.html">Two-centre fan</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/THEORY.md">Proof ↗</a></nav></header>
+<main>
+<article><div class="kicker">Exact geometry &nbsp; / &nbsp; Proposed construction</div>
+<h1>The squaring gate</h1>
+<p>How many steps can a fixed set of shapes force? A parabolic slot squares the travel available to the next slide. Two shuttles then climb a fixed distance by taking turns within that tiny gap.</p>
+<p>The result is doubly exponential in the number of pieces. It depends on exact contact and would quickly exceed manufacturing precision.</p>
+</article>
+<section id="model-section"><div class="kicker">01 &nbsp; / &nbsp; Six pieces</div><h2>Watch one shuttle wait for the other</h2>
+<p>Drag to rotate. The three lower slides set the gap. A tooth on the red shuttle sits inside the yellow wedge. Move one step at a time to see the contact change.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the six-piece construction"></canvas></div>
+<div class="row tools small"><label><input id="case" type="checkbox" checked> Hide housing</label><label><input id="stack" type="checkbox"> Hide slides</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="step" id="step"></div>
+<h3 id="caption"></h3>
+<input type="range" min="0" max="1289" value="4" id="time" aria-label="Step">
+<div class="row controls">
+<button id="prev" aria-label="Previous step">←</button><button id="play" class="primary">Play</button><button id="next" aria-label="Next step">→</button>
+<select id="speed" aria-label="Playback speed"><option value="2">2 steps/s</option><option value="32">32 steps/s</option><option value="160">160 steps/s</option></select>
+</div>
+<div class="row controls" style="margin-top:8px"><button data-go="0">Home</button><button data-go="4">First lift</button><button data-go="1284">Release</button><button data-go="1289">Apart</button></div>
+<div id="detail">
+<div class="row"><strong>Tooth in section</strong><span>Vertical gap × 16</span></div>
+<svg viewBox="0 0 310 144" role="img" aria-label="Red tooth inside a triangular slot. The remaining gap switches from top to bottom.">
+<path fill="#ffc562" id="wedge"></path><rect id="tooth" x="48" y="46" width="160" height="80" fill="#ec6348"></rect>
+<path d="M56 80 h67" stroke="#87342b" stroke-width="1"/><text x="54" y="73" font-size="12" fill="#521e1a">Tooth B</text>
+<text x="159" y="17" font-size="12" fill="#382400">Slot in A</text>
+</svg>
+<div class="row"><span id="az"></span><span id="bz"></span></div><p id="status"></p></div>
+</div></div>
+<p class="small">This is one feasible 1,289-step route for the six-piece model. The first four steps set the slides and move A sideways. The next 1,280 steps are 640 pairs of lifts. Five withdrawals follow. The proof gives a lower bound, not an optimal count for this route.</p>
+</section>
+<section class="split"><div><div class="kicker">02 &nbsp; / &nbsp; Growth</div><h2>Square the allowance</h2>
+<p>The input moves at most ½ unit beyond zero. After <i>k</i> squarings, the allowance δ is 2<sup>−2<sup>k</sup></sup>. For an aligned pair, B can rise only as far as A, and A can rise at most δ beyond B.</p>
+<p>Possible tilt matters. The housing and long post bound it tightly enough that B can gain less than 2δ in any one step before it rises one unit. That alone forces at least <b>1/(2δ)</b> moves of B.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/THEORY.md">Read the rigid-body argument ↗</a></div>
+<div id="sizes"><label>Squarings <select id="k"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></label>
+<table><thead><tr><th>Stage</th><th>Maximum travel</th></tr></thead><tbody id="sequence"></tbody></table>
+<div id="lead"></div><p class="small" id="scale"></p></div></section>
+<section><div class="kicker">03 &nbsp; / &nbsp; Bounds and prior art</div><h2>What changes on a grid?</h2>
+<p>For grid solids that only translate, a rounding argument reduces the problem to counting integer poses. Under a linear-size workspace assumption and with interchangeable copies, that gives an exponential upper bound.</p>
+<div class="actions"><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/BOUNDS.md">Rounding and limits ↗</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/REFERENCES.md">Hyper Drawers, Hypex and related work ↗</a></div></section>
+</main><footer><a href="./">← Printable puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/gate.py">CAD witness and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="gate.js"></script></body></html>

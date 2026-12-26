@@ -51,6 +51,24 @@ with sync_playwright() as p:
         page.locator('#play').click()
         page.wait_for_function('at===45')
         assert not errors,errors
+        page.goto(base+'gate.html')
+        page.wait_for_function('typeof parts!=="undefined" && parts.H')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#model-section').screenshot(path=f'work/gate{w}.png')
+        page.locator('#next').click()
+        assert page.locator('#az').inner_text()=='A height 0.0625'
+        assert page.locator('#bz').inner_text()=='B height 0.0000'
+        page.locator('#case').uncheck()
+        page.locator('#next').click()
+        assert page.locator('#bz').inner_text()=='B height 0.0625'
+        page.locator('[data-go="1284"]').click()
+        assert page.locator('#az').inner_text()=='A height 40.0000'
+        page.locator('#speed').select_option('32')
+        page.locator('#play').click()
+        page.wait_for_function('step===1289')
+        page.locator('#k').select_option('7')
+        assert '11 pieces' in page.locator('#lead').inner_text()
+        assert not errors,errors
         print(w, 'passed')
         page.close()
     browser.close()

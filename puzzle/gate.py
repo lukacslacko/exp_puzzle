@@ -3,10 +3,12 @@
 The parabolic profile is represented by chords. At k=2 the endpoints
 1/2,1/4,1/16 are nodes. This model checks feasibility, never asymptotics.
 """
+import json
+from pathlib import Path
 from functools import lru_cache
 from fractions import Fraction
 from manifold3d import CrossSection
-from .solid import block, profile_yz, M, checked
+from .solid import arrays, block, profile_yz, checked
 from .check import check_sweep
 
 
@@ -89,11 +91,22 @@ def sequence(k):
     return d
 
 
-def check_model():
-    k=2
-    d=float(sequence(k))
-    pieces={'H': housing(), 'A': carrier(), 'B': follower(),
+def start():
+    return {'H': housing(), 'A': carrier(), 'B': follower(),
             'Q0': deck(2,-.75), 'Q1': deck(1,-1), 'Q2': deck(0,-1)}
+
+
+def scene():
+    meshes={}
+    for name,p in start().items():
+        v,f=arrays(p)
+        meshes[name]=dict(pts=v.round(7).tolist(),triangles=f.tolist())
+    Path('docs/gate.json').write_text(json.dumps(meshes,separators=(',',':'))+'\n')
+
+
+def check_model():
+    d=float(sequence(2))
+    pieces=start()
     for name,p in pieces.items():
         print('Checking',name,round(checked(p).volume,4))
     for i,(name,p) in enumerate(pieces.items()):
@@ -133,3 +146,4 @@ def check_model():
 
 if __name__=='__main__':
     check_model()
+    scene()
