@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const fan=document.body.dataset.puzzle==='fan';
+const mono=document.body.dataset.puzzle==='mono';
 const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
 let n,m,steps,models,at=0,sign=0,prevTime,stopAt,version=0;
@@ -11,16 +12,26 @@ function schedule(n,m){
     if(i===0&&p[0]!==t){p[0]=t;out.push({i,t,p:[...p]});return;}
     while(p[i]!==t){
       const d=Math.sign(t-p[i]);
-      move(i-1,Math.min(p[i],p[i]+d)%2?0:m);
+      const j=Math.min(p[i],p[i]+d);
+      move(i-1,mono?[3,0,2][j]:j%2?0:m);
       p[i]+=d;out.push({i,t:p[i],p:[...p]});
     }
   }
-  move(n-1,m);
-  out.pop();
-  for(let i=n-1;i>=0;i--){p[i]=Infinity;out.push({i,t:Infinity,p:[...p]});}
+  for(let i=n-1;i>=0;i--){
+    if(p[i]!==m){move(i,m);out.pop();}
+    p[i]=Infinity;out.push({i,t:Infinity,p:[...p]});
+  }
   return out;
 }
 function count(n,m){
+  if(mono){
+    let a=1,b=0,c=0,total=0;
+    for(let i=1;i<n;i++){
+      total+=3*a+2*b+c;
+      [a,b,c]=[1+a+b,a+c,1];
+    }
+    return total+a+b+c;
+  }
   let r=1,f=1;
   for(let i=1;i<n;i++){r=m+(m-1)*r;f+=r;}
   return f+n-1;
@@ -35,6 +46,7 @@ function drawTracks(p){
   }
   let path='M10 90';
   for(let i=0;i<m;i++)path+=' H'+(i%2?10:90)+' v-'+s;
+  if(mono)path='M10 90 H90 V63.333 H10 V36.667 H63.333 V10';
   if(fan){
     path='M';
     let prev=[0,0];
@@ -71,8 +83,8 @@ function render(){
   const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:8;
   const height=n*pitch;
   if(models){
-    const width=fan?178:2.98*w;
-    view.begin([width,Math.max(width*.85,height+(fan?115:2.05*w))],[0,0,height*.5-5]);
+    const width=fan?178:mono?155:2.98*w;
+    view.begin([width,Math.max(width*.85,height+(fan?115:mono?106:2.05*w))],[0,0,height*.5-5]);
     view.draw(models[0],v=>v,colors[0]);
     p.forEach((v,i)=>{
       if(!Number.isFinite(v))return;
@@ -82,7 +94,7 @@ function render(){
         view.draw(models[1],([x,y,z])=>[x*c-y*s+(i%2?48:-48),x*s+y*c,z+pitch*(i+1)+(move.i===i?lift:0)],colors[i+1]);
         return;
       }
-      const cos=[1,0,-1,0][i%4],sin=[0,1,0,-1][i%4];
+      const axis=(i+Number(mono))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
       view.draw(models[1],([x,y,z])=>[(x+6*v-a)*cos-y*sin,(x+6*v-a)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
     });
     view.end();
@@ -99,7 +111,9 @@ function render(){
     const i=current.i;
     $('action').textContent=(fan?'Blade ':'Plate ')+(i+1)+' · back to station '+steps[Math.ceil(at)-1].p[i];
   } else {
-    $('action').textContent=at===end?'All '+noun+'s removed':(f?'Moving ':'Next · ')+(move.i+1===n&&move.t===Infinity?'remove the top '+noun:(move.t===Infinity?'remove '+noun+' '+(move.i+1):noun+' '+(move.i+1)+' to station '+move.t));
+    const what=noun+' '+(move.i+1);
+    const text=move.t===Infinity?'remove '+what:what+' to station '+move.t;
+    $('action').textContent=at===end?'All moving pieces removed':(f?'In motion · ':'Next · ')+text;
   }
 }
 function go(value){sign=0;at=value;render();}
@@ -126,6 +140,12 @@ async function init(){
   $('time').max=steps.length-1;
   models=null;go(0);
   try{
+    if(mono){
+      const blade=await stl('files/mono.stl',([x,y,z])=>[22-z,y-54.5,x-19]);
+      const base={pts:blade.pts.map(([x,y,z])=>[x+19,y,z]),triangles:blade.triangles};
+      if(rev===version){models=[base,blade];render();}
+      return;
+    }
     const files=fan?await Promise.all([
       stl('files/fan-stand.stl',([x,y,z])=>[x-66,y-18,z-19]),
       stl('files/fan-blade.stl',([x,y,z])=>[x+3.09022845,54.44722215-y,-z])]):await Promise.all([
@@ -143,5 +163,5 @@ $('time').oninput=e=>go(+e.target.value);
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
-$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
+$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();

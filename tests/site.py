@@ -43,6 +43,14 @@ with sync_playwright() as p:
         page.locator('#prev').click()
         page.wait_for_function('at===6')
         assert not errors,errors
+        page.goto(base+'mono.html')
+        page.wait_for_function('models && mono')
+        page.locator('#motion').screenshot(path=f'work/mono{w}.png')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth && steps.length===46')
+        page.locator('#speed').select_option('16')
+        page.locator('#play').click()
+        page.wait_for_function('at===45')
+        assert not errors,errors
         print(w, 'passed')
         page.close()
     browser.close()
