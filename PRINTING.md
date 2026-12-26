@@ -2,6 +2,8 @@
 
 The [interactive site](https://lukacslacko.github.io/exp_puzzle/) can play in either direction and export station-by-station instructions. Select **Assemble** before downloading a CSV to start with loose parts. The print packs include both directions for two, three, four and five moving parts. One step can include the entire motion from far away to the first stop. The stand has no move number.
 
+A [16 mm rail sample](FIT.md) checks the two mating profiles. [Download the sample ZIP](https://lukacslacko.github.io/exp_puzzle/files/fit.zip). The slicer estimated 2.04 g for one runner and 0.97 g for the socket, about 18 minutes total when sliced separately.
+
 Start with the three-section crossed plates. Print one stand and two plates. A correct fit lets the lower plate traverse its full stroke freely at home. The upper one should advance only when the lower pin is at the correct end. If a part sticks, check for remaining support, first-layer expansion and rough faces before changing dimensions. Do not bend or lever the cantilevered parts.
 
 ## Slicer estimates per part
@@ -21,7 +23,7 @@ Offline Bambu Studio 02.09.01.70 on macOS, using the Bambu Lab A1 0.4 mm nozzle 
 ||stair-x|ceil(n/2)|17.2 g|47 min|
 ||stair-y|floor(n/2)|17.1 g|47 min|
 
-[Reproduce the slicing check](tests/slice.py) on a Mac with Bambu Studio installed at the default path. All ten STLs were accepted, with empty per-plate warning fields. Automatic support was generated on all moving shapes and on the stair stand. Inspect support placement before printing. In particular, keep the sockets and blind grooves accessible for cleanup. The local check stores profiles and toolpaths only in an ignored directory. No machine code is distributed.
+[Reproduce the slicing check](tests/slice.py) on a Mac with Bambu Studio installed at the default path. All ten full-size STLs and the two sample STLs were accepted, with empty per-plate warning fields. Automatic support was generated on all moving shapes and on the stair stand. Inspect support placement before printing. In particular, keep the sockets and blind grooves accessible for cleanup. The local check stores profiles and toolpaths only in an ignored directory. No machine code is distributed.
 
 ## Tolerances
 

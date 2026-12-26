@@ -18,7 +18,7 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 |[Two-centre fan](FAN.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/fan.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/fan.zip)|
 |[Cantilever staircase](STAIR.md)|3|21|113|1,003|[Build in 12 blocks](https://lukacslacko.github.io/exp_puzzle/stair.html#blocks)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/stair.zip)|
 
-**Start small.** Try the crossed stand and two plates for a seven-step fit test. All ten STLs reopened as connected, watertight solids and passed offline slicing. None has been physically printed here. Play, friction, support removal and possible shortcuts in real copies still need testing.
+**Start small.** The [rail sample ZIP](https://lukacslacko.github.io/exp_puzzle/files/fit.zip) uses about 3 g of PLA in the slicer estimate. Then try the crossed stand and two plates for a seven-step test. All ten STLs reopened as connected, watertight solids and passed offline slicing. None has been physically printed here. Play, friction, support removal and possible shortcuts in real copies still need testing.
 
 |One shape in every position|Rotary tracks on two centres|
 |---|---|
@@ -39,12 +39,14 @@ python -m pip install -r requirements.txt
 python -m puzzle.moves
 python -m puzzle.cross
 python -m puzzle.check
+python -m puzzle.fit
 python -m puzzle.mono
 python -m puzzle.fan
 python -m puzzle.fan_check
 python -m puzzle.stair
 python -m puzzle.gate
 python -m puzzle.packs
+python tests/check_files.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 

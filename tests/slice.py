@@ -48,5 +48,5 @@ def check(src):
 
 if __name__=='__main__':
     prepare()
-    for path in sorted(Path('docs/files').glob('*.stl')):
+    for path in sorted(Path('docs/files').rglob('*.stl')):
         check(path)
