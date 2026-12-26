@@ -34,7 +34,7 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 
 ## Printable growth with larger plates
 
-[Open frames](SCALE.md) keep a 6 mm station pitch. Each size uses one repeated plate and a stand, both wider at larger sizes. With k interfaces and N = k+2 total pieces the ideal solution takes Θ(2^(k²)) steps. This relaxes the fixed-catalogue condition.
+[Open frames](SCALE.md) keep a 6 mm station pitch. Each size uses one repeated plate and a stand, both wider at larger sizes. With k interfaces and N = k+2 total pieces the ideal solution takes Θ(2^(k²)) steps. This relaxes the fixed-catalogue condition. [The clearance check](PLAY.md) extends the counts to off-axis translation and a stated small rotation envelope.
 
 |Plates|Span|Ideal steps|Solution|Print pack|
 |---:|---:|---:|---|---|
@@ -73,6 +73,7 @@ python -m puzzle.stride_pack
 python -m puzzle.scale
 python -m puzzle.packs
 python tests/check_files.py
+python tests/play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
