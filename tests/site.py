@@ -1,5 +1,7 @@
 """Run while serving docs/ on localhost:8751. Requires Playwright Chromium."""
 import os
+from pathlib import Path
+Path("work").mkdir(exist_ok=True)
 from playwright.sync_api import sync_playwright
 base = os.getenv('PUZZLE_URL','http://127.0.0.1:8751/')
 with sync_playwright() as p:

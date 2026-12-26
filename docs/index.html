@@ -6,14 +6,27 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header><a href="./"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path d="M1 24H26V17H4V10H26V1" fill="none" stroke="#086762" stroke-width="4"/><circle cx="4" cy="24" r="3" fill="#ef6a38"/></svg>Exponential puzzles</a>
-<nav><a href="stair.html">Staircase</a><a href="mono.html">One shape</a><a href="fan.html">Two-centre fan</a><a href="#motion">Solution</a><a href="#print">Print files</a><a href="#proof">Proof</a><a href="gate.html">Growth</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
+<nav><a href="#designs">All designs</a><a href="#motion">Solution</a><a href="#print">Print files</a><a href="gate.html">Beyond factorial</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 2 shapes</div>
 <h1>Crossed plates</h1>
 <p>Five identical plates on one stand take <b>113 steps</b> to separate. Add one more plate and the shortest solution grows to <b>239</b>.</p>
-<div class="actions"><a class="button primary" href="#motion">View the solution ↓</a><a href="#print">Download STLs</a></div></div>
+<div class="actions"><a class="button primary" href="#motion">View the solution ↓</a><a href="#designs">All five print packs ↓</a></div></div>
 <img src="img/cross.png" width="1300" height="1060" alt="Five interlocked plates in teal, gold and red stacked at right angles on a dark stand.">
+</section>
+<section id="designs">
+<div class="kicker">Print packs</div>
+<h2>Choose a mechanism</h2>
+<p>Each ZIP includes the STL files, assembly notes and move lists. Counts below use five moving parts plus one fixed part. A step is one continuous motion of a single piece.</p>
+<div class="tablebox"><table><thead><tr><th>Design</th><th>Shapes</th><th>Steps</th><th>Files</th></tr></thead><tbody>
+<tr><td><a href="#motion">Crossed plates</a></td><td>2</td><td>113</td><td><a href="files/cross.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="#motion" id="five-link">Five sections</a></td><td>2</td><td>905</td><td><a href="files/five.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="mono.html">Offset stack</a></td><td>1</td><td>90</td><td><a href="files/mono.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="fan.html">Two-centre fan</a></td><td>2</td><td>113</td><td><a href="files/fan.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="stair.html">Cantilever staircase</a></td><td>3</td><td>113</td><td><a href="files/stair.zip" download>ZIP ↓</a></td></tr>
+</tbody></table></div>
+<p class="small">All ten STLs passed offline slicing. Clearances have not been tested on a physical print. <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.md">Settings, material and time estimates ↗</a></p>
 </section>
 <section id="motion">
 <div class="kicker">01 &nbsp; / &nbsp; Interactive model</div>
@@ -60,7 +73,7 @@
 </section>
 <section class="split"><div><div class="kicker">Rotary puzzle &nbsp; / &nbsp; 2 shapes</div>
 <h2><a href="fan.html">Two-centre fan</a></h2>
-<p>The same count with a different motion. Every second blade turns about the other end of the stand. Each pin cuts a path made of circular arcs.</p><a href="fan.html#motion">Watch the blades turn →</a></div>
+<p>The same count with a different motion. Every second blade turns about the other end of the stand. Each pin follows a path made of circular arcs.</p><a href="fan.html#motion">Watch the blades turn →</a></div>
 <a href="fan.html"><img loading="lazy" src="img/fan.png" alt="Five interlocked sector blades"></a></section>
 <section class="split"><a href="mono.html"><img src="img/mono.png" loading="lazy" alt="Five identical parts including the offset stand"></a>
 <div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 1 shape</div><h2><a href="mono.html">The offset stack</a></h2>

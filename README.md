@@ -1,19 +1,53 @@
 # Exponential puzzles
 
-[Interactive notebook](https://lukacslacko.github.io/exp_puzzle/)
+[Interactive models and downloads](https://lukacslacko.github.io/exp_puzzle/#designs) · [Print settings](PRINTING.md) · [Prior art](REFERENCES.md) · [MIT](LICENSE)
 
-How many times must you change which piece you are moving to take a puzzle apart?
+How many steps does it take to separate a stack of rigid pieces? Count one continuous motion of a single piece as one step, however often it turns or changes direction. Play the path backwards to assemble. Each printable design has one local degree of freedom in its ideal assembled pose. The proofs concern exact fits. The STLs add clearance.
 
-Here a step is an entire continuous motion of one rigid piece, with every other piece stationary. Turns, changes of direction and pauses within that motion cost nothing extra. Reverse a disassembly path to get an assembly path with the same count. The target is complete separation, with a distinguished frame and one local degree of freedom in the assembled state.
+[![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
 
-We distinguish the ideal contact geometry, a graph of allowed motions, and a printable approximation with clearance. Each needs its own checks.
+## Five print packs
 
-[MIT license](LICENSE). External references remain with their respective authors.
+Each ZIP includes the required STLs, assembly instructions and move lists for two through five moving pieces. For longer solutions use the viewer and export CSV. Counts include taking out the last piece. **n excludes the fixed piece**, even when it is identical to the others.
 
-## Designs
+|Design and proof|Shapes including stand|n=3|n=5|n=8|Model|Files|
+|---|---:|---:|---:|---:|---|---|
+|[Crossed plates](CROSS.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/cross.zip)|
+|[Five sections](CROSS.md)|2|53|905|58,247|[Select 5 sections](https://lukacslacko.github.io/exp_puzzle/#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/five.zip)|
+|[Offset stack](MONO.md)|1|20|90|509|[Play](https://lukacslacko.github.io/exp_puzzle/mono.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/mono.zip)|
+|[Two-centre fan](FAN.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/fan.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/fan.zip)|
+|[Cantilever staircase](STAIR.md)|3|21|113|1,003|[Build in 12 blocks](https://lukacslacko.github.io/exp_puzzle/stair.html#blocks)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/stair.zip)|
 
-[Crossed plates](CROSS.md) uses one repeated plate and one fixed stand. Includes printable STL pairs, assembly notes, proof and computational checks. Experimental fits, untested on a printer.
+**Start small.** Try the crossed stand and two plates for a seven-step fit test. All ten STLs reopened as connected, watertight solids and passed offline slicing. None has been physically printed here. Play, friction, support removal and possible shortcuts in real copies still need testing.
 
-[Squaring gate](THEORY.md) is a proposed exact-solid construction with a fixed set of shapes and a doubly exponential lower bound. It trades travel for steps and requires extreme precision.
+|One shape in every position|Rotary tracks on two centres|
+|---|---|
+|[![Guide and button](docs/img/key.png)](MONO.md)|[![Two-centre fan](docs/img/fan.png)](FAN.md)|
 
-[![Five interleaved crossed plates](docs/img/cross.png)](https://lukacslacko.github.io/exp_puzzle/#motion)
+## Can the shortest solution grow faster than factorial?
+
+[The squaring gate](THEORY.md) is a proposed exact-geometry construction using a fixed catalogue, including the housing. With **N total pieces** it forces at least 2^(2^(N−4) − 1) steps. It uses rapidly shrinking clearances. The [six-piece animation](https://lukacslacko.github.io/exp_puzzle/gate.html) shows an explicit path, a magnified view of the tooth and the effect of adding levels. It is not a print recommendation.
+
+[Bounds](BOUNDS.md) covers grid translations, uniform tolerance, workspace size and far-away endpoints. [References](REFERENCES.md) distinguishes published tile-swap counts from one-body disassembly and identifies related mechanisms. No claim of historical priority is made.
+
+## Reproduce
+
+Python 3.11 in a virtual environment, from the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+python -m puzzle.moves
+python -m puzzle.cross
+python -m puzzle.check
+python -m puzzle.mono
+python -m puzzle.fan
+python -m puzzle.fan_check
+python -m puzzle.stair
+python -m puzzle.gate
+python -m puzzle.packs
+python -m http.server 8751 --bind 127.0.0.1 --directory docs
+```
+
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` or `-- stair` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

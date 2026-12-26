@@ -206,3 +206,7 @@ $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
 $('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono||stair?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();
+if($('five-link')){
+  $('five-link').onclick=()=>{$('m').value=5;$('n').value=5;init();};
+  document.querySelector('#designs tbody a').onclick=()=>{$('m').value=3;$('n').value=5;init();};
+}
