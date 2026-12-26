@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const fan=document.body.dataset.puzzle==='fan';
 const mono=document.body.dataset.puzzle==='mono';
+const stair=document.body.dataset.puzzle==='stair';
 const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
 let n,m,steps,models,at=0,sign=0,prevTime,stopAt,version=0;
@@ -83,11 +84,17 @@ function render(){
   const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:8;
   const height=n*pitch;
   if(models){
-    const width=fan?178:mono?155:2.98*w;
-    view.begin([width,Math.max(width*.85,height+(fan?115:mono?106:2.05*w))],[0,0,height*.5-5]);
+    const width=stair?161+4*n:fan?178:mono?155:2.98*w;
+    const focus=stair?[25+2*n,25+2*n,height*.5-4]:[0,0,height*.5-5];
+    view.begin([width,Math.max(width*.85,height+(fan?115:mono||stair?106:2.05*w))],focus);
     view.draw(models[0],v=>v,colors[0]);
     p.forEach((v,i)=>{
       if(!Number.isFinite(v))return;
+      if(stair){
+        const off=(i+1)*6, d=9-6*v;
+        view.draw(models[1+i%2],([x,y,z])=>[x+off+(i%2?0:d),y+off+(i%2?d:0),z+pitch*(i+1)],colors[i+1]);
+        return;
+      }
       if(fan){
         const angle=(180*(i%2)+8*v-12)*Math.PI/180;
         const c=Math.cos(angle),s=Math.sin(angle);
@@ -140,6 +147,14 @@ async function init(){
   $('time').max=steps.length-1;
   models=null;go(0);
   try{
+    if(stair){
+      const files=await Promise.all([
+        stl('files/stair-stand.stl',([x,y,z])=>[x-16,y-12,z-12]),
+        stl('files/stair-x.stl',([x,y,z])=>[z-21,y-14,6-x]),
+        stl('files/stair-y.stl',([x,y,z])=>[x-14,z-21,6-y])]);
+      if(rev===version){models=files;render();}
+      return;
+    }
     if(mono){
       const blade=await stl('files/mono.stl',([x,y,z])=>[22-z,y-54.5,x-19]);
       const base={pts:blade.pts.map(([x,y,z])=>[x+19,y,z]),triangles:blade.triangles};
@@ -163,5 +178,5 @@ $('time').oninput=e=>go(+e.target.value);
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
-$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
+$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono||stair?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();

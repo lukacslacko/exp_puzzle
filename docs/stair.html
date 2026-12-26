@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exponential puzzles · Cantilever staircase</title>
+<meta name="description" content="Print a mechanical puzzle with one repeated plate. Explore the hidden tracks, play the shortest solution and check the step count.">
+<link rel="stylesheet" href="style.css">
+</head><body data-puzzle="stair">
+<header><a href="./"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path d="M1 24H26V17H4V10H26V1" fill="none" stroke="#086762" stroke-width="4"/><circle cx="4" cy="24" r="3" fill="#ef6a38"/></svg>Exponential puzzles</a>
+<nav><a href="./">Crossed plates</a><a href="mono.html">One shape</a><a href="fan.html">Two-centre fan</a><a href="#motion">Solution</a><a href="#print">Print files</a><a href="#proof">Proof</a><a href="gate.html">Growth</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 3 shapes</div>
+<h1>Cantilever staircase</h1>
+<p>Twelve cuboids form a sliding plate. Alternate it with its mirror image. The stack grows diagonally, with <b>239 steps</b> to free six plates.</p>
+<div class="actions"><a class="button primary" href="#motion">Play the solution ↓</a><a href="#print">Download STLs</a></div></div>
+<img src="img/stairs.png" width="1300" height="1060" alt="Six cantilevered layers, each shifted a little farther out.">
+</section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Interactive model</div>
+<h2>Follow the hidden pins</h2>
+<p>Drag to rotate. Each small diagram shows a lower pin in the groove just above it. Watch how often the first pin crosses its track before the last pin moves.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
+<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><input type="hidden" id="m" value="3"></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" title="Assembled" aria-label="Assembled">|←</button><button id="prev" title="Previous step" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="Separated" aria-label="Separated">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="tracks"></div>
+<div class="small">Odd plates slide left, even ones toward you as station numbers rise. Each step moves a single plate. Start at the end and step backward to assemble.</div>
+</div></div>
+<noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
+</section>
+
+<section class="split" id="blocks">
+<div><div class="kicker">02 &nbsp; / &nbsp; Shape</div>
+<h2>Build one plate</h2><p>Slide to add or remove cuboids. Drag the model to inspect it from underneath. The amber block highlights the most recent addition.</p>
+<input type="range" min="1" max="12" value="10" id="quantity" aria-label="Cuboids included">
+<h3 id="part-name"></h3><div class="step" id="dims"></div>
+<p class="small">All twelve blocks form one solid print. The tenth runs through the whole part. Its lower end forms the hook stem and its upper end carries the next guide.</p></div>
+<div class="viewer">
+<div class="stage"><canvas id="construction" aria-label="Rotatable model of the cuboids making up a slider."></canvas></div>
+<div class="row tools"><button id="below">Underside</button><button id="above">Top side</button><button id="built">Show all</button></div>
+</div></section>
+<section class="split" id="print"><figure><img src="img/stair-pair.png" loading="lazy" alt="Two mirror parts with hooks and square pegs"><figcaption>One plate face up and its mirror face down.</figcaption></figure>
+<div><div class="kicker">03 &nbsp; / &nbsp; Print files</div>
+<h2>Alternate X and Y</h2>
+<p>Print one stand. Begin with one X in the low guide and one Y in the high guide. Add a further X and Y for 51 steps. Each hook rides on a guide two layers below.</p>
+<div class="actions"><a href="files/stair-stand.stl" download class="button">Stand STL</a><a href="files/stair-x.stl" download class="button">X STL</a><a href="files/stair-y.stl" download class="button">Y STL</a></div>
+<p class="small">Experimental fit. The cantilever can tip a tall stack. Support the outer end when handling. No physical print has been tested.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STAIR.md">Positioning the hooks and printing ↗</a></div></section>
+<section class="split" id="proof">
+<div><div class="kicker">04 &nbsp; / &nbsp; Shortest path</div>
+<h2>Six millimetres per gate</h2>
+<p>Under each roof, three teeth leave alternating gaps on opposite sides. A lower peg needs to be at the far end, then home, then the far end again. Each peg position takes its own sequence of moves.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STAIR.md#contact-argument">Read the proof ↗</a></div>
+<div><table><thead><tr><th>Moving plates</th><th>Steps including removal</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="small">The same recurrence holds for the three-section crossed plates.</p></div>
+</section>
+</main><footer><a href="./">← Crossed plates</a><a href="https://github.com/lukacslacko/exp_puzzle">Source and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="motion.js"></script><script src="blocks.js"></script></body></html>

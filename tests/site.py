@@ -69,6 +69,15 @@ with sync_playwright() as p:
         page.locator('#k').select_option('7')
         assert '11 pieces' in page.locator('#lead').inner_text()
         assert not errors,errors
+        page.goto(base+'stair.html')
+        page.wait_for_function('models && boxes && stair')
+        page.locator('#blocks').screenshot(path=f'work/blocks{w}.png')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth && steps.length===52')
+        page.locator('#built').click()
+        assert 'Outer stop' in page.locator('#part-name').inner_text()
+        page.locator('#above').click()
+        page.locator('#motion').screenshot(path=f'work/stair{w}.png')
+        assert not errors,errors
         print(w, 'passed')
         page.close()
     browser.close()

@@ -81,7 +81,7 @@ class View {
         const u=((x-a[0])*ey-(y-a[1])*ex)/det, v=(dx*(y-a[1])-dy*(x-a[0]))/det;
         if(u< -1e-6||v< -1e-6||u+v>1.000001) continue;
         const z=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]),o=x+y*this.w;
-        if(z<=this.depth[o]) continue;
+        if(z<this.depth[o]+.0001) continue;
         this.depth[o]=z;
         const t=o*4;data[t]=r;data[t+1]=g;data[t+2]=bl;data[t+3]=255;
       }
