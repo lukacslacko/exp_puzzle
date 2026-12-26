@@ -14,8 +14,9 @@ FAMILIES = {
 }
 
 
-def sheet(name,n,reverse):
-    m=5 if name=='five' else 3
+def sheet(name,n,reverse,m=None):
+    if m is None:
+        m=5 if name=='five' else 3
     fan=name=='fan'
     moveset=mono.solution(n) if name=='mono' else moves.solution(n,m)
     position=[0]*n
@@ -79,6 +80,41 @@ Print settings at https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.m
         print(name,len(archive.namelist()),'files')
 
 
+def open_frames(k):
+    parts=Path('docs/files')
+    stem=f'scale-{k}'
+    guide=Path('SCALE.md').read_text()
+    root='https://github.com/lukacslacko/exp_puzzle/'
+    guide=guide.replace('](docs/img/','](https://lukacslacko.github.io/exp_puzzle/img/')
+    guide=guide.replace('](CROSS.md)',']('+root+'blob/main/CROSS.md)')
+    guide=guide.replace('](tests/slice.py)',']('+root+'blob/main/tests/slice.py)')
+    m=2**k+1
+    with ZipFile(parts/(stem+'.zip'),'w') as archive:
+        def add(key,content):
+            item=ZipInfo(stem+'/'+key, (2026,1,1,0,0,0))
+            item.external_attr=0o100644<<16
+            archive.writestr(item,content,compress_type=ZIP_DEFLATED)
+        add('START.txt',f"""Print one {stem}-stand and {k+1} copies of {stem}-plate.
+This is the k={k} row in SCALE.md. Read the guide before printing.
+Station 0 is home. Station {m} is {3*m} mm past the middle toward the exit.
+The list counts pieces starting at 1 on the bottom.
+The last insertion into the stack continues directly to station {m-1}.
+View the solution at https://lukacslacko.github.io/exp_puzzle/scale.html?k={k}#motion
+""")
+        add('LICENSE',Path('LICENSE').read_bytes())
+        add('SCALE.md',guide)
+        for tag in ('stand','plate'):
+            name=f'{stem}-{tag}.stl'
+            add(name,(parts/name).read_bytes())
+        for reverse,name in [(True,'assemble'),(False,'disassemble')]:
+            add(name+'.csv',sheet(stem,k+1,reverse,m))
+    with ZipFile(parts/(stem+'.zip')) as archive:
+        assert archive.testzip() is None
+        print(stem,len(archive.namelist()),'files')
+
+
 if __name__=='__main__':
     for name in FAMILIES:
         bundle(name)
+    for k in range(1,5):
+        open_frames(k)

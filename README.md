@@ -6,7 +6,7 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 [![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
 
-## Five print packs
+## Five fixed-size print packs
 
 Each ZIP includes the required STLs, assembly instructions and move lists for two through five moving pieces. For longer solutions use the viewer and export CSV. Counts include taking out the last piece. **n excludes the fixed piece**, even when it is identical to the others.
 
@@ -18,11 +18,24 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 |[Two-centre fan](FAN.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/fan.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/fan.zip)|
 |[Cantilever staircase](STAIR.md)|3|21|113|1,003|[Build in 12 blocks](https://lukacslacko.github.io/exp_puzzle/stair.html#blocks)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/stair.zip)|
 
-**Start small.** The [rail sample ZIP](https://lukacslacko.github.io/exp_puzzle/files/fit.zip) uses about 3 g of PLA in the slicer estimate. Then try the crossed stand and two plates for a seven-step test. All ten STLs reopened as connected, watertight solids and passed offline slicing. None has been physically printed here. Play, friction, support removal and possible shortcuts in real copies still need testing.
+**Start small.** The [rail sample ZIP](https://lukacslacko.github.io/exp_puzzle/files/fit.zip) uses about 3 g of PLA in the slicer estimate. Then try the crossed stand and two plates for a seven-step test. All ten STLs for these five packs and the rail test reopened as connected, watertight solids and passed offline slicing. None has been physically printed here. Play, friction, support removal and possible shortcuts in real copies still need testing.
 
 |One shape in every position|Rotary tracks on two centres|
 |---|---|
 |[![Guide and button](docs/img/key.png)](MONO.md)|[![Two-centre fan](docs/img/fan.png)](FAN.md)|
+
+## Printable growth with larger plates
+
+[Open frames](SCALE.md) keep a 6 mm station pitch. Each size uses one repeated plate and a stand, both wider at larger sizes. With k interfaces and N = k+2 total pieces the ideal solution takes Θ(2^(k²)) steps. This relaxes the fixed-catalogue condition.
+
+|Plates|Span|Ideal steps|Solution|Print pack|
+|---:|---:|---:|---|---|
+|2|75 mm|7|[Play](https://lukacslacko.github.io/exp_puzzle/scale.html?k=1#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/scale-1.zip)|
+|3|99 mm|53|[Play](https://lukacslacko.github.io/exp_puzzle/scale.html?k=2#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/scale-2.zip)|
+|4|147 mm|1,335|[Play](https://lukacslacko.github.io/exp_puzzle/scale.html?k=3#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/scale-3.zip)|
+|5|243 mm|149,129|[Play](https://lukacslacko.github.io/exp_puzzle/scale.html?k=4#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/scale-4.zip)|
+
+[![Open frames in the 147 mm size](docs/img/scale.png)](https://lukacslacko.github.io/exp_puzzle/scale.html)
 
 ## Can the shortest solution grow faster than factorial?
 
@@ -45,11 +58,12 @@ python -m puzzle.fan
 python -m puzzle.fan_check
 python -m puzzle.stair
 python -m puzzle.gate
+python -m puzzle.scale
 python -m puzzle.packs
 python tests/check_files.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` or `-- stair` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

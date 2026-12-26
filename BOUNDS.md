@@ -1,6 +1,18 @@
 # Which resource is growing?
 
-There are two distinct quantifiers. With a fixed number of types **per size**, a case with ever finer detail costs only one type. With a **fixed catalogue**, even the case must come from the same finite list at every size. All designs here use the second convention within a family. Count the case in N.
+There are two distinct quantifiers. With a fixed number of types **per size**, a case with ever finer detail costs only one type. With a **fixed catalogue**, even the case must come from the same finite list at every size. The [open frames](SCALE.md) illustrate the first convention. Each of the original five print packs and the squaring gate uses the second. Count the case in N.
+
+## Do many states force small moves?
+
+Take a shortest solution of S steps in a fixed frame. Sample only the S+1 step boundaries. If any two complete poses coincide the intervening loop can be deleted. Temporarily label the n moving pieces. If piece i visits Bᵢ different poses at those samples, then
+
+    S + 1 ≤ B₁ B₂ … Bₙ,     max Bᵢ ≥ (S+1)^(1/n).
+
+For S ≥ 2^(n²) at least one piece takes over 2^n distinct poses. This is a geometric mean bound. The work need not be shared equally. Counting every instant along a path would tell us nothing since even a single slide visits a continuum. If the box itself can move use a common world frame and count all mobile bodies. Alternatively record relative configurations up to global rigid motion, which allows the same loop deletion.
+
+A slider with B positions on a fixed straight stroke of length L has two at distance at most L/(B−1). Those two visits need not be consecutive. For a general rigid body in bounded space there are up to six continuous pose coordinates. A finite collection of bounded rotation charts and a translation grid give O(ε^−6) bins of pose diameter O(ε), so the analogous guarantee is only O(B^−1/6) in a fixed metric. One can use finitely many unit quaternion patches by selecting a component of absolute value at least 1/2, fixing its sign and gridding the other three. Recovering that component is Lipschitz on the patch.
+
+This does **not** show that each increment is tiny or even that any one step has tiny net motion. It shows that the same piece must revisit two nearby poses if its available space stays bounded. Keeping a fixed spacing on an exponentially long guide is a direct escape, paid for in material and size. See [the four open frames](SCALE.md). A uniform ability to splice nearby **complete configurations** is a stronger hypothesis, considered below.
 
 ## No size-only maximum over different catalogues
 

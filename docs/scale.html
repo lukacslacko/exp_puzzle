@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open frames · Exponential puzzles</title>
+<meta name="description" content="Four printable puzzles with 6 mm stations. Inspect the tracks, jump to any step and compare two ways to get more positions.">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{grid-template-columns:1fr 1.12fr}.hero p{max-width:39ch}
+.panel{padding:0}.stage{min-height:435px}
+#tracks{justify-content:space-between;margin:14px 0}
+#tracks svg{max-width:115px;width:calc(25% - 6px)}
+#jump{background:var(--paper);border:1px solid #879a97;font:inherit;width:105px;border-radius:6px;color:var(--ink);padding:8px}
+#top{font-size:13px}#mult{font-size:1.55rem;font-weight:450;display:block;margin:.5rem 0}
+.formula{line-height:1.3!important;font-size:clamp(2rem,4vw,3rem)!important}
+#required{display:block;font:clamp(1.45rem,3vw,2.4rem)/1.2 Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.02em;color:#ffcb6f}
+#counter{background:#ffffff0d;border:1px solid #ffffff3b;padding:clamp(15px,3vw,24px);border-radius:8px;min-width:0}
+#counter p{font-size:15px;margin-bottom:0}#counter .small{color:#c3dfda}
+#levels{accent-color:#ffc35c} #numbers{align-items:start}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.stage{min-height:310px}#top{padding:7px}.row{gap:9px}#jump{width:85px}}
+</style></head>
+<body data-puzzle="scale">
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#files">Print files</a><a href="#numbers">Step count</a><a href="gate.html">Squaring gate</a></nav></header>
+<main>
+<section class="hero"><div>
+<div class="kicker">Sliding puzzle &nbsp; / &nbsp; 2 shapes per size</div>
+<h1>Open frames</h1>
+<p>Four identical plates on a stand take <b>1,335 steps</b> to separate. A wider set with five plates takes <b>149,129</b>. The stations stay 6 mm apart.</p>
+<div class="actions"><a class="button primary" href="#motion">Follow the pins ↓</a><a href="#files">Four print sizes ↓</a></div>
+</div><img src="img/scale.png" width="1420" height="1140" alt="Four interlocked plates on a cross-shaped stand with square windows at alternating turns."></section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Solution</div>
+<h2>How long until the top plate moves?</h2>
+<p>Each diagram shows a pin in the next plate. Jump to the next top-plate move, then back up a few steps to see what unlocks it. Drag the model to look underneath.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the selected print files"></canvas></div>
+<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><span id="spec"></span><input id="m" type="hidden"></div>
+<div class="row"><label class="direction"><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label><button id="export">Move list ↓ CSV</button></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" aria-label="Next step">→</button><button id="last" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="8">8×</option><option value="64">64×</option><option value="2048">2048×</option></select></div>
+<div class="row small" style="margin-top:10px"><label>Step <input id="jump" type="number" min="0" value="0"></label><button id="top"></button></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="tracks"></div>
+<div class="actions small"><a id="pack" href="files/scale-3.zip" download>Size 3 ZIP ↓</a><span>Plate 1 sits on the stand.</span></div>
+</div></div>
+</section>
+<section class="split" id="files"><div>
+<div class="kicker">02 &nbsp; / &nbsp; Print files</div>
+<h2>Choose a span</h2>
+<p>Print one stand and the indicated number of identical plates. Each ZIP includes the guide and both move lists. Start with three plates for a 53-step solution.</p>
+<div class="tablebox"><table><thead><tr><th>Plates</th><th>Span</th><th>PLA</th><th>Steps</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td><a href="?k=1#motion">2</a></td><td>75 mm</td><td>40 g</td><td>7</td><td><a href="files/scale-1.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="?k=2#motion">3</a></td><td>99 mm</td><td>83 g</td><td>53</td><td><a href="files/scale-2.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="?k=3#motion">4</a></td><td>147 mm</td><td>206 g</td><td>1,335</td><td><a href="files/scale-3.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="?k=4#motion">5</a></td><td>243 mm</td><td>626 g</td><td>149,129</td><td><a href="files/scale-4.zip" download>ZIP ↓</a></td></tr>
+</tbody></table></div>
+<p class="small">Offline estimates for 0.16 mm layers, including support and brim. Centre the largest stand manually on a 256 mm bed. No physical print has been tested. Counts use ideal rigid fits.</p>
+<div class="actions"><a href="files/fit.zip" download>Rail sample ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/SCALE.md">Assembly guide ↗</a></div>
+</div>
+<figure><img loading="lazy" src="img/tracks.png" width="1230" height="1300" alt="The underside of each plate, from three to seventeen sections, at the same scale."><figcaption>All four sizes at the same scale. The square windows open into the short turns.</figcaption></figure>
+</section>
+<section id="numbers" class="math split">
+<div><div class="kicker">03 &nbsp; / &nbsp; Growth</div>
+<h2>Double the returns at every interface</h2>
+<p>Use <i>k</i> interfaces, so the stack has <i>k</i> + 1 moving plates and one stand. Each repeat trip forces 2<sup>k</sup> changes of end below. The demands multiply down the stack.</p>
+<p>The selected model requires at least this many bottom-plate strokes</p><strong id="mult"></strong>
+<div class="formula">(2<sup>k</sup>)<sup>k</sup> = 2<sup>k²</sup></div>
+<p>Including all other moves, the total approaches twice this number. Both shapes change with <i>k</i>. Keeping a single size and adding plates gives ordinary exponential growth.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/SCALE.md#why-the-exponent-is-quadratic">Read the counting argument ↗</a>
+</div>
+<div id="counter">
+<label for="levels">Interfaces &nbsp; <b id="level">3</b></label>
+<input id="levels" type="range" min="1" max="12" value="3">
+<div class="small" id="bits"></div>
+<p>All steps</p><output id="required" for="levels"></output>
+<p>Bottom-plate lower bound &nbsp; 2<sup id="exponent"></sup></p>
+<p>At 6 mm spacing the stand spans <strong id="span"></strong>.</p>
+<p>Fitting the same intervals into a 54 mm stroke would leave <strong id="pitch"></strong> per interval.</p>
+<p class="small">Above four interfaces the figures are mathematical projections. The fixed-stroke comparison would also need thinner pins and walls.</p>
+</div></section>
+<section class="split"><div><div class="kicker">04 &nbsp; / &nbsp; Precision</div><h2>Do states have to get closer?</h2></div>
+<div><p>Along a shortest solution no complete configuration can repeat. If <i>n</i> moving pieces visit more than <i>B</i><sup>n</sup> configurations at step boundaries, one visits more than <i>B</i> poses. On a fixed straight track those positions must crowd together. Here the track gets longer.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/BOUNDS.md">Counting poses and allowing play ↗</a></div></section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/scale.py">CAD and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="scale.js"></script><script src="motion.js"></script>
+</body></html>
