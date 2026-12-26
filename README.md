@@ -6,6 +6,21 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 [![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
 
+## One plate with multiple scales
+
+[Nested tracks](BANDS.md) force **2 × 8 × 32 = 512** complete bottom strokes within a repeat of the top plate. The factors multiply down the stack, even with simultaneous motion. Each plate has all the grooves. Its position decides which one is used.
+
+|Repeated plates plus one stand|Ideal minimum|Solution|Print pack|
+|---|---:|---|---|
+|3 plates, 113 mm|57|[Watch the two pins](https://lukacslacko.github.io/exp_puzzle/bands.html#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/bands-small.zip)|
+|4 plates, 245 mm|1,659|[Try all three tracks](https://lukacslacko.github.io/exp_puzzle/bands.html?span=245&n=4#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/bands.zip)|
+
+[![All three zigzag grooves on the underside of one plate](docs/img/bands-track.png)](https://lukacslacko.github.io/exp_puzzle/bands.html)
+
+The [unlimited construction](RELIEF.md) has two fixed shapes. With k interfaces and N = k+2 pieces, the minimum is Θ(2^(k²)). Each interface forces the next odd power of two in full strokes. **The ideal plate has infinitely many features.** It needs relative precision exponential in k. The STLs use conventional rectangular slots for the first two or three interfaces only. Both sizes passed offline slicing. Clearances and wear remain untested in plastic.
+
+[Compare counts and spacing](https://lukacslacko.github.io/exp_puzzle/bands.html#numbers) · [Try the pointed pin](https://lukacslacko.github.io/exp_puzzle/bands.html#relief) · [What precision is necessary?](LENGTH.md)
+
 ## Five fixed-size print packs
 
 Each ZIP includes the required STLs, assembly instructions and move lists for two through five moving pieces. For longer solutions use the viewer and export CSV. Counts include taking out the last piece. **n excludes the fixed piece**, even when it is identical to the others.
@@ -71,12 +86,14 @@ python -m puzzle.gate
 python -m puzzle.stride
 python -m puzzle.stride_pack
 python -m puzzle.scale
+python -m puzzle.bands
+python -m puzzle.bands_pack
 python -m puzzle.packs
 python tests/check_files.py
 python tests/play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py`, `python tests/bands.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

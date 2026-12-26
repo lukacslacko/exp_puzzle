@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const fan=document.body.dataset.puzzle==='fan';
 const mono=document.body.dataset.puzzle==='mono';
 const scaled=document.body.dataset.puzzle==='scale';
+const graded=document.body.dataset.puzzle==='bands';
 const stair=document.body.dataset.puzzle==='stair';
 const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
@@ -42,6 +43,7 @@ function count(n,m){
   return f+n-1;
 }
 function drawTracks(p){
+  if(graded)return diagram(p);
   const s=80/m;
   function location(u,v){
     if(!fan)return [10+s*u,90-s*v];
@@ -73,14 +75,17 @@ function drawTracks(p){
 function render(){
   if(!steps)return;
   const end=steps.length-1, index=Math.floor(at), next=Math.min(end,index+1);
-  const f=at-index, mix=f*f*(3-2*f), p=state(index).p.slice(), a=m*3,w=6*m+(scaled?19.5:22.5);
+  const f=at-index, mix=f*f*(3-2*f), p=state(index).p.slice(), a=m*3,w=graded?band.span/2:6*m+(scaled?19.5:22.5);
   const backwards=(sign||direction())<0;
   const move=state(next), current=backwards?state(Math.ceil(at)):move;
   let lift=0;
   if(f>0){
     const i=move.i;
     if(move.t!==Infinity)p[i]+=(move.t-p[i])*mix;
-    else if(mix<.28)p[i]+=(m-p[i])*mix/.28;
+    else if(graded){
+      const far=lastStation(i);
+      p[i]=mix<.28?p[i]+(far-p[i])*mix/.28:far+(mix-.28)/.72*3*w/spacing(i);
+    }else if(mix<.28)p[i]+=(m-p[i])*mix/.28;
     else if(fan){
       p[i]=m+(130-12)/8*Math.min(1,(mix-.28)/.48);
       lift=170*Math.max(0,(mix-.76)/.24);
@@ -107,7 +112,8 @@ function render(){
         return;
       }
       const axis=(i+Number(mono))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
-      view.draw(models[1],([x,y,z])=>[(x+6*v-a)*cos-y*sin,(x+6*v-a)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
+      const offset=graded?bandOffset(i,v):6*v-a;
+      view.draw(models[1],([x,y,z])=>[(x+offset)*cos-y*sin,(x+offset)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
     });
     view.end();
   }
@@ -115,7 +121,7 @@ function render(){
   const progress=pointOnPath(at);
   $('now').textContent=(sign*direction()<0?Math.ceil(progress):Math.floor(progress)).toLocaleString('en-US');
   $('total').textContent='of '+end.toLocaleString('en-US')+' steps';
-  if(scaled)updateSize(progress);
+  if(scaled||graded)updateSize(progress);
   $('time').value=Math.round(progress);
   $('prev').disabled=$('first').disabled=progress===0;
   $('next').disabled=$('last').disabled=progress===end;
@@ -128,7 +134,7 @@ function render(){
     const target=backwards?state(Math.ceil(at)-1).p[i]:current.t;
     const what=noun+' '+(i+1);
     const insert=backwards&&current.t===Infinity;
-    const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target;
+    const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target+(graded?' ('+bandOffset(i,target)+' mm)':'');
     $('action').textContent=(f?'In motion · ':'Next · ')+text;
   }
 }
@@ -151,10 +157,12 @@ async function init(){
   const rev=++version;
   n=+$('n').value;m=+$('m').value;
   if(scaled)m=2**(n-1)+1;
-  const name=scaled?'scale-'+(n-1):m===3?'cross':'five',w=6*m+(scaled?19.5:22.5),l=3*m+(scaled?6:9);
-  steps=scaled?indexedSchedule(n,m):schedule(n,m);
+  if(graded){band=selectBand();n=+$('n').value;}
+  const name=graded?band.name:scaled?'scale-'+(n-1):m===3?'cross':'five',w=graded?band.span/2:6*m+(scaled?19.5:22.5),l=graded?band.length:3*m+(scaled?6:9);
+  steps=graded?bandSchedule(n):scaled?indexedSchedule(n,m):schedule(n,m);
   if(scaled)showSize(n-1,steps);
-  if(steps.length!==count(n,m)+1)throw Error('schedule mismatch');
+  if(graded)showBand();
+  if(steps.length!==(graded?Number(bandCount(n-1).total):count(n,m))+1)throw Error('schedule mismatch');
   $('time').max=steps.length-1;
   models=null;go(pointOnPath(0));
   try{
@@ -193,13 +201,13 @@ $('time').oninput=e=>go(pointOnPath(+e.target.value));
 $('export').onclick=()=>{
   const textStation=t=>Number.isFinite(t)?t:'out';
   const unit=fan?'degrees':'mm';
-  const coordinate=t=>Number.isFinite(t)?(fan?8:6)*(t-m/2):'out';
+  const coordinate=(t,i)=>Number.isFinite(t)?graded?bandOffset(i,t):(fan?8:6)*(t-m/2):'out';
   const lines=['step,'+noun+',action,from_station,to_station,from_'+unit+',to_'+unit];
   for(let j=1;j<steps.length;j++){
     const from=pointOnPath(j-1),to=pointOnPath(j);
     const i=state(Math.max(from,to)).i,a=state(from).p[i],b=state(to).p[i];
     const action=a===Infinity?'insert':b===Infinity?'remove':fan?'rotate':'slide';
-    lines.push([j,i+1,action,textStation(a),textStation(b),coordinate(a),coordinate(b)].join(','));
+    lines.push([j,i+1,action,textStation(a),textStation(b),coordinate(a,i),coordinate(b,i)].join(','));
   }
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'}));
@@ -209,7 +217,7 @@ $('export').onclick=()=>{
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
-if(scaled)growth();
+if(scaled||graded)growth();
 else $('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono||stair?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();
 if($('five-link')){

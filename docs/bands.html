@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nested tracks · Exponential puzzles</title>
+<meta name="description" content="Use identical plates with 3, 9 and 33 sections. Inspect the interlocks and try a 57 or 1,659 step solution.">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{grid-template-columns:1fr 1.05fr}.hero p{max-width:39ch}
+.panel{padding:0}.stage{min-height:426px}
+.plot{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;margin-bottom:12px;border-block:1px solid var(--rule)}
+.keys{padding:10px 0}.legendline{display:grid;grid-template-columns:13px 1fr;gap:0 6px;align-items:center;line-height:1.25;margin-top:12px;font-size:14px}
+.legendline b{width:12px;height:12px;border-radius:4px}.legendline small{grid-column:2;font-size:13px}
+#which{margin-left:0}#tracks{justify-content:center;align-items:center;margin:0}#tracks svg{height:225px;width:100%;max-width:270px;overflow:hidden}
+#jump{width:88px;border-radius:6px;border:1px solid #879a97;font:inherit;color:var(--ink);background:var(--paper);padding:8px}
+#top{font-size:13px}#cue{font-size:16px;margin-bottom:10px}
+#counter{background:#ffffff0d;border:1px solid #ffffff3b;padding:clamp(15px,3vw,24px);border-radius:8px;min-width:0}
+#required,#bottom{color:#ffcb6f;display:block;font:clamp(1.45rem,3vw,2.1rem)/1.2 Georgia,serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+#counter p{font-size:15px;margin-bottom:0}#counter .small{color:#c3dfda}
+#levels{accent-color:#ffc35c}#numbers{align-items:start}
+#slice{display:block;width:100%;height:auto;margin:8px 0}#section{background:#f2efe5;border-radius:10px;padding:20px}
+#contact{font-variant-numeric:tabular-nums;font-weight:600}#contact.blocked{color:#ac311d}
+#section button{padding:5px 12px;min-height:36px}
+#detail{grid-template-columns:1.1fr 1fr}
+@media(max-width:800px){.hero,#detail{grid-template-columns:1fr}.stage{min-height:300px}#top{padding:6px}.row{gap:9px}#jump{width:77px}#tracks svg{height:190px}#cue{font-size:15px}.keys select{font-size:13px}#section{padding:14px}}
+</style></head>
+<body data-puzzle="bands">
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#files">Print files</a><a href="#numbers">Step count</a><a href="#relief">Fine grooves</a></nav></header>
+<main>
+<section class="hero"><div>
+<div class="kicker">Sliding puzzle &nbsp; / &nbsp; One stand and identical plates</div>
+<h1>Nested tracks</h1>
+<p>Each plate carries several grooves. A pin follows just one, depending on its height in the stack. Three plates take <b>57 steps</b> to separate. Four on the larger stand take <b>1,659</b>.</p>
+<div class="actions"><a class="button primary" href="#motion">Follow the pins ↓</a><a href="#files">Two print sizes ↓</a></div>
+</div><img src="img/bands.png" width="1330" height="1030" alt="Three crossed plates, each with a small rectangular pin, riding above the stand."></section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Solution</div>
+<h2>Which pin has to move?</h2>
+<p>The map overlays the pin paths from different layers. Horizontal moves belong to the lower plate of each pair. Vertical moves belong to the upper one. Jump to the next top move to see the required positions.</p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the selected print files"></canvas></div>
+<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option selected>3</option><option>4</option></select></label><label>Span <select id="m"><option value="113">113 mm</option><option value="245">245 mm</option></select></label></div>
+<div class="row"><label class="direction"><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label><button id="export">Move list ↓ CSV</button></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" aria-label="Next step">→</button><button id="last" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="8">8×</option><option value="64">64×</option><option value="2048">2048×</option></select></div>
+<div class="row small" style="margin-top:10px"><label>Step <input id="jump" type="number" min="0" value="0"></label><button id="top"></button></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div class="plot">
+<div id="tracks"></div>
+<div class="keys small">
+<label><select aria-label="Show grooves" id="which"><option value="0">All tracks</option></select></label>
+<div id="legend"></div>
+</div></div>
+<div class="actions small"><a id="pack" href="files/bands-small.zip" download>113 mm ZIP ↓</a><span>Plate 1 sits on the stand.</span></div>
+</div></div>
+</section>
+<section id="files" class="split"><div>
+<div class="kicker">02 &nbsp; / &nbsp; Print files</div>
+<h2>Start with three plates</h2>
+<p>Print one stand and identical copies of the matching plate. Each file set includes instructions and both move lists. With just two plates you can try a seven-step disassembly.</p>
+<div class="tablebox"><table><thead><tr><th>Plates</th><th>Span</th><th>PLA</th><th>Steps</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td><a href="?span=113&amp;n=2#motion">2</a></td><td>113 mm</td><td>73 g</td><td>7</td><td><a href="files/bands-small.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="?span=113&amp;n=3#motion">3</a></td><td>113 mm</td><td>98 g</td><td>57</td><td><a href="files/bands-small.zip" download>ZIP ↓</a></td></tr>
+<tr><td><a href="?span=245&amp;n=4#motion">4</a></td><td>245 mm</td><td>431 g</td><td>1,659</td><td><a href="files/bands.zip" download>ZIP ↓</a></td></tr>
+</tbody></table></div>
+<p class="small">Estimates include support and brim. The large version has 1 mm walls between turns. Both sizes passed offline slicing. Untested in plastic. Counts assume ideal fits. Print clearance may permit shortcuts.</p>
+<div class="actions"><a href="files/fit.zip" download>Rail sample ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/BANDS.md">Assembly and counts ↗</a></div>
+</div>
+<figure><img src="img/bands-pair.png" loading="lazy" width="1160" height="990" alt="Two sides of the short plate with the 3- and 9-section grooves."><figcaption>Both faces of one 113 mm plate. Each new copy turns 90° counterclockwise as seen from above.</figcaption></figure>
+</section>
+<section class="split" id="detail">
+<figure><img loading="lazy" src="img/bands-track.png" width="1500" height="925" alt="Close view of the three zigzag grooves cut into one face of the larger model."><figcaption>Underside of the 245 mm plate. The three grooves exit at the same edge.</figcaption></figure>
+<div><div class="kicker">03 &nbsp; / &nbsp; Forced motion</div>
+<h2>2 × 8 × 32 = 512</h2>
+<p>To cross three sections, the lower pin must be at the far end, then home, then far again. That forces two trips. Nine sections force eight trips, and 33 force 32.</p>
+<p>The trips multiply. Each of the 32 trips forces eight underneath it. Each of those forces two more. The bottom plate alone must travel at least <b>6.144 metres</b> in 12 mm strokes, even if several plates can move together.</p>
+<a href="?span=245&amp;n=4#motion">Try the three grooves →</a></div></section>
+<section id="numbers" class="math split">
+<div><div class="kicker">04 &nbsp; / &nbsp; Exact geometry</div>
+<h2>Why the exponent is a square</h2>
+<p>One new groove per level adds the next odd power of two as a factor. With <i>k</i> interfaces, the first <i>k</i> odd numbers sum to <i>k</i>².</p>
+<div class="formula">2¹ · 2³ · 2⁵ · … = 2<sup>k²</sup></div>
+<p>These count forced bottom strokes. The full solution includes setting the lower plates, advancing every upper plate and withdrawing the pieces.</p>
+<p>The two printed sizes stop at two and three tracks. The unlimited construction needs a pointed pin and infinitely fine grooves on the same plate.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/RELIEF.md">Two fixed shapes and a tolerance proof ↗</a></div>
+<div id="counter">
+<label for="levels">Interfaces &nbsp; <b id="level">2</b></label>
+<input id="levels" type="range" min="1" max="12" value="2">
+<div id="bits" class="small"></div>
+<p id="product"></p><p>Bottom strokes, at least 2<sup id="power"></sup></p><output id="bottom" for="levels"></output>
+<p>Minimum steps, including removals</p><output id="required" for="levels"></output>
+<p>Last track spacing &nbsp; <strong id="pitch"></strong></p>
+<p class="small">Spacings use the full-size theoretical design. Beyond three tracks the fourth sits below the others and the remaining tracks crowd towards one edge.</p>
+</div></section>
+<section id="relief" class="split"><div>
+<div class="kicker">05 &nbsp; / &nbsp; Cross section</div>
+<h2>How can one pin fit every scale?</h2>
+<p>Replace the flat pin with a square pyramid. Sweep its tip along every path to carve the underside above. At the correct position, the tip just touches the ceiling. Moving across a ridge would make the two solids overlap.</p>
+<p>Move the tip sideways to see the overlap in red. Change the track to magnify finer ridges. Each peak is a separate station in this section.</p>
+<p class="small">This drawing shows three straight runs away from their turns. The printed plates use flat pins and rectangular slots. The pyramid belongs to the infinite model.</p>
+<a href="clearance.html">How precise must a fixed shape be? →</a></div>
+<div id="section">
+<div class="row"><label>Track <select id="ridge"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><span id="separation" class="small"></span></div>
+<svg id="slice" viewBox="0 0 420 252" role="img" aria-label="Section of a pyramid meeting three parallel grooves. Red marks overlap."></svg>
+<label for="across" class="small">Tip position across three grooves</label>
+<input id="across" type="range" min="-100" max="100" step="1" value="0">
+<div class="row"><output id="contact" for="across ridge"></output><button id="centre">Centre tip</button></div>
+</div></section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/bands.py">CAD and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="bands.js"></script><script src="motion.js"></script>
+</body></html>
