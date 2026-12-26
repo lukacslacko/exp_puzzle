@@ -225,9 +225,58 @@ def selector():
     shot('selector-four',1540,877,265,(0,-79,465),(0,0,0))
 
 
+def identical():
+    def put(i,x=3,lift=0):
+        d=math.radians(i*90)
+        return part('identical',palette[i],
+                    (x*round(math.cos(d)),x*round(math.sin(d)),9*i-7.75+lift),
+                    (0,-90,i*90),bevel=.16)
+    start()
+    put(0,42)
+    for i in range(1,5):
+        put(i)
+    shot('identical',1370,1100,312,(133,-225,159),(11,0,9))
+
+    start()
+    put(0,42)
+    put(1,-16.5,50)
+    # The second set of rails also engages copy zero.
+    put(2,-16.5,91)
+    shot('identical-start',1240,1210,333,(-191,-242,155),(19,-7,44))
+
+    start()
+    p=part('identical','aecfcb',(-41,0,0),(0,90,0),bevel=.16)
+    for paint in ('116a7a','de6330','675595','9e413d'):
+        p.data.materials.append(material(paint))
+    for f in p.data.polygons:
+        if f.normal.x>-.98:
+            continue
+        if abs(f.center.x-4.65)<.005 and f.center.y>-35:
+            for i,(lo,hi) in enumerate([(-30,-21),(-16.5,-1.5),(3,30)],1):
+                if lo-1.6<=-f.center.y<=hi+1.6:
+                    f.material_index=i
+        if -48<f.center.y<-35 and f.center.x>0:
+            f.material_index=4
+    part('identical','eeb04b',(57,0,0),(0,-90,0),bevel=.16)
+    shot('identical-pair',1360,1120,283,(87,-141,390),(10,0,-3))
+
+    bar_sample()
+
+
+def bar_sample():
+    start()
+    part('sample-socket','197d81',(0,-42,0),(0,-90,0),bevel=.14)
+    part('sample-bar','eeb04b',(-49,-42,-3.5),(0,-90,90),bevel=.15)
+    shot('sample-bar',1180,720,102,(-179,-315,154),(-23.5,-42,-1.5))
+
+
 if __name__ == '__main__':
     import sys
-    if 'selector' in sys.argv:
+    if 'bar-sample' in sys.argv:
+        bar_sample()
+    elif 'identical' in sys.argv:
+        identical()
+    elif 'selector' in sys.argv:
         selector()
     elif 'bands' in sys.argv:
         bands()
