@@ -31,6 +31,18 @@ with sync_playwright() as p:
         page.locator('#first').click()
         assert page.evaluate('at===0')
         assert not errors,errors
+        page.goto(base+'fan.html')
+        page.wait_for_function('models && fan')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#motion').screenshot(path=f'work/fan{w}.png')
+        page.locator('#speed').select_option('16')
+        page.locator('#n').select_option('2')
+        page.wait_for_function('models && steps.length===8')
+        page.locator('#play').click()
+        page.wait_for_function('at===7')
+        page.locator('#prev').click()
+        page.wait_for_function('at===6')
+        assert not errors,errors
         print(w, 'passed')
         page.close()
     browser.close()

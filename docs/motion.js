@@ -1,5 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const fan=document.body.dataset.puzzle==='fan';
+const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
 let n,m,steps,models,at=0,sign=0,prevTime,stopAt,version=0;
 const view=new View($('model'),render);
@@ -24,13 +26,30 @@ function count(n,m){
   return f+n-1;
 }
 function drawTracks(p){
-  const a=3*m, s=80/m;
+  const s=80/m;
+  function location(u,v){
+    if(!fan)return [10+s*u,90-s*v];
+    const a=(u*8-12)*Math.PI/180,b=(v*8-12)*Math.PI/180;
+    const x=96-48*Math.cos(b)+35*Math.sin(b),y=-48*Math.sin(b)-35*Math.cos(b);
+    return [2.05*(x*Math.cos(a)+y*Math.sin(a)-32),2.05*(-y*Math.cos(a)+x*Math.sin(a)-12)];
+  }
   let path='M10 90';
   for(let i=0;i<m;i++)path+=' H'+(i%2?10:90)+' v-'+s;
+  if(fan){
+    path='M';
+    let prev=[0,0];
+    for(const to of [[3,0],[3,1],[0,1],[0,2],[3,2],[3,3.55]]){
+      for(let j=0;j<=16;j++){
+        path+=location(...to.map((v,k)=>prev[k]+j/16*(v-prev[k]))).join(',')+' ';
+      }
+      prev=to;
+    }
+  }
   $('tracks').innerHTML=Array.from({length:n-1},(_,i)=>{
-    const x=10+s*p[i],y=90-s*p[i+1];
-    return '<svg viewBox="-3 -3 106 133" role="img" aria-label="Pin '+(i+1)+' in plate '+(i+2)+'"><path d="'+path+'" stroke="'+colors[i+2]+'" stroke-linejoin="round" stroke-width="'+(m===3?14:10)+'" opacity="'+(y<0?.12:.7)+'" fill="none"/>'+
-    (y>=0?'<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" stroke-width="2" fill="'+colors[i+1]+'"/>':'')+
+    const pin=i+(fan?2:1),slot=i+(fan?1:2);
+    const [x,y]=p[i+1]>3.55&&fan?[0,-1]:location(p[i],p[i+1]);
+    return '<svg viewBox="-3 -3 106 133" role="img" aria-label="Pin '+pin+' in '+noun+' '+slot+'"><path d="'+path+'" stroke="'+colors[slot]+'" stroke-linejoin="round" stroke-width="'+(fan?9:m===3?14:10)+'" opacity="'+(y<0?.12:.7)+'" fill="none"/>'+
+    (y>=0?'<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" stroke-width="2" fill="'+colors[pin]+'"/>':'')+
     '<text text-anchor="middle" x="50" y="122" font-size="16" fill="#435e60">'+(i+1)+' / '+(i+2)+'</text></svg>';
   }).join('');
 }
@@ -39,15 +58,30 @@ function render(){
   const end=steps.length-1, index=Math.floor(at), next=Math.min(end,index+1);
   const f=at-index, mix=f*f*(3-2*f), p=steps[index].p.slice(), a=m*3,w=6*m+22.5;
   const move=steps[next], current=sign<0?steps[Math.ceil(at)]:move;
-  if(f>0) p[move.i]+=((move.t===Infinity?40:move.t)-p[move.i])*mix;
-  const expanded=$('explode').checked, pitch=expanded?30:8;
+  let lift=0;
+  if(f>0){
+    const i=move.i;
+    if(move.t!==Infinity)p[i]+=(move.t-p[i])*mix;
+    else if(mix<.28)p[i]+=(m-p[i])*mix/.28;
+    else if(fan){
+      p[i]=m+(130-12)/8*Math.min(1,(mix-.28)/.48);
+      lift=170*Math.max(0,(mix-.76)/.24);
+    }else p[i]=m+(40-m)*(mix-.28)/.72;
+  }
+  const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:8;
   const height=n*pitch;
   if(models){
-    const width=2.98*w;
-    view.begin([width,Math.max(width*.85,height+2.05*w)],[0,0,height*.5-5]);
+    const width=fan?178:2.98*w;
+    view.begin([width,Math.max(width*.85,height+(fan?115:2.05*w))],[0,0,height*.5-5]);
     view.draw(models[0],v=>v,colors[0]);
     p.forEach((v,i)=>{
       if(!Number.isFinite(v))return;
+      if(fan){
+        const angle=(180*(i%2)+8*v-12)*Math.PI/180;
+        const c=Math.cos(angle),s=Math.sin(angle);
+        view.draw(models[1],([x,y,z])=>[x*c-y*s+(i%2?48:-48),x*s+y*c,z+pitch*(i+1)+(move.i===i?lift:0)],colors[i+1]);
+        return;
+      }
       const cos=[1,0,-1,0][i%4],sin=[0,1,0,-1][i%4];
       view.draw(models[1],([x,y,z])=>[(x+6*v-a)*cos-y*sin,(x+6*v-a)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
     });
@@ -63,15 +97,15 @@ function render(){
   $('dot').style.background=colors[(current?.i??-1)+1];
   if(sign<0&&current?.i!==undefined){
     const i=current.i;
-    $('action').textContent='Plate '+(i+1)+' · back to station '+steps[Math.ceil(at)-1].p[i];
+    $('action').textContent=(fan?'Blade ':'Plate ')+(i+1)+' · back to station '+steps[Math.ceil(at)-1].p[i];
   } else {
-    $('action').textContent=at===end?'All plates removed':(f?'Moving ':'Next · ')+(move.i+1===n&&move.t===Infinity?'remove the top plate':(move.t===Infinity?'remove plate '+(move.i+1):'plate '+(move.i+1)+' to station '+move.t));
+    $('action').textContent=at===end?'All '+noun+'s removed':(f?'Moving ':'Next · ')+(move.i+1===n&&move.t===Infinity?'remove the top '+noun:(move.t===Infinity?'remove '+noun+' '+(move.i+1):noun+' '+(move.i+1)+' to station '+move.t));
   }
 }
 function go(value){sign=0;at=value;render();}
 function animate(t){
   if(!sign)return;
-  const dt=Math.min(.09,(t-prevTime)/1000);
+  const dt=Math.max(0,Math.min(.09,(t-prevTime)/1000));
   prevTime=t;
   at+=dt*sign*Number($('speed').value)/.8;
   if((at-stopAt)*sign>=0){go(stopAt);return;}
@@ -92,7 +126,9 @@ async function init(){
   $('time').max=steps.length-1;
   models=null;go(0);
   try{
-    const files=await Promise.all([
+    const files=fan?await Promise.all([
+      stl('files/fan-stand.stl',([x,y,z])=>[x-66,y-18,z-19]),
+      stl('files/fan-blade.stl',([x,y,z])=>[x+3.09022845,54.44722215-y,-z])]):await Promise.all([
       stl('files/'+name+'-stand.stl',([x,y,z])=>[x-w,y-w,z-14]),
       stl('files/'+name+'-plate.stl',([x,y,z])=>[l-z,y-w,x-19])]);
     if(rev===version){models=files;render();}
@@ -107,5 +143,5 @@ $('time').oninput=e=>go(+e.target.value);
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
-$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+[3,5].map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
+$('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
 init();
