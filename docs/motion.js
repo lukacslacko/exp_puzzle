@@ -6,6 +6,8 @@ const stair=document.body.dataset.puzzle==='stair';
 const noun=fan?'blade':'plate';
 const colors=['#23434a','#107886','#1bb197','#f3b641','#ee6e3e','#d33e42','#8a568a','#5567af','#007c8a'];
 let n,m,steps,models,at=0,sign=0,prevTime,stopAt,version=0;
+const direction=()=>Number($('direction').value);
+const pointOnPath=t=>direction()===1?t:steps.length-1-t;
 const view=new View($('model'),render);
 function schedule(n,m){
   const p=Array(n).fill(0),out=[{p:[...p]}];
@@ -70,7 +72,8 @@ function render(){
   if(!steps)return;
   const end=steps.length-1, index=Math.floor(at), next=Math.min(end,index+1);
   const f=at-index, mix=f*f*(3-2*f), p=steps[index].p.slice(), a=m*3,w=6*m+22.5;
-  const move=steps[next], current=sign<0?steps[Math.ceil(at)]:move;
+  const backwards=(sign||direction())<0;
+  const move=steps[next], current=backwards?steps[Math.ceil(at)]:move;
   let lift=0;
   if(f>0){
     const i=move.i;
@@ -107,20 +110,23 @@ function render(){
     view.end();
   }
   drawTracks(p);
-  $('now').textContent=(sign<0?Math.ceil(at):index).toLocaleString('en-US');
+  const progress=pointOnPath(at);
+  $('now').textContent=(sign*direction()<0?Math.ceil(progress):Math.floor(progress)).toLocaleString('en-US');
   $('total').textContent='of '+end.toLocaleString('en-US')+' steps';
-  $('time').value=Math.round(at);
-  $('prev').disabled=$('first').disabled=at===0;
-  $('next').disabled=$('last').disabled=at===end;
-  $('play').textContent=sign?'Pause':at===end?'Replay':'Play';
+  $('time').value=Math.round(progress);
+  $('prev').disabled=$('first').disabled=progress===0;
+  $('next').disabled=$('last').disabled=progress===end;
+  $('play').textContent=sign?'Pause':progress===end?'Replay':'Play';
   $('dot').style.background=colors[(current?.i??-1)+1];
-  if(sign<0&&current?.i!==undefined){
+  if(backwards && at===0)$('action').textContent='Assembled';
+  else if(!backwards && at===end)$('action').textContent='All moving pieces removed';
+  else {
     const i=current.i;
-    $('action').textContent=(fan?'Blade ':'Plate ')+(i+1)+' · back to station '+steps[Math.ceil(at)-1].p[i];
-  } else {
-    const what=noun+' '+(move.i+1);
-    const text=move.t===Infinity?'remove '+what:what+' to station '+move.t;
-    $('action').textContent=at===end?'All moving pieces removed':(f?'In motion · ':'Next · ')+text;
+    const target=backwards?steps[Math.ceil(at)-1].p[i]:current.t;
+    const what=noun+' '+(i+1);
+    const insert=backwards&&current.t===Infinity;
+    const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target;
+    $('action').textContent=(f?'In motion · ':'Next · ')+text;
   }
 }
 function go(value){sign=0;at=value;render();}
@@ -145,7 +151,7 @@ async function init(){
   steps=schedule(n,m);
   if(steps.length!==count(n,m)+1)throw Error('schedule mismatch');
   $('time').max=steps.length-1;
-  models=null;go(0);
+  models=null;go(pointOnPath(0));
   try{
     if(stair){
       const files=await Promise.all([
@@ -169,12 +175,32 @@ async function init(){
     if(rev===version){models=files;render();}
   }catch(e){$('action').textContent='Unable to load STL files. Open via HTTP to view the 3D model.';console.error(e);}
 }
-$('first').onclick=()=>go(0);
-$('prev').onclick=()=>run(Math.max(0,Math.ceil(at)-1));
-$('last').onclick=()=>go(steps.length-1);
-$('next').onclick=()=>run(Math.min(steps.length-1,Math.floor(at)+1));
-$('play').onclick=()=>{if(sign){go(at);return;}if(at===steps.length-1)go(0);run(steps.length-1);};
-$('time').oninput=e=>go(+e.target.value);
+$('direction').onchange=$('first').onclick=()=>go(pointOnPath(0));
+$('prev').onclick=()=>run(pointOnPath(Math.max(0,Math.ceil(pointOnPath(at))-1)));
+$('last').onclick=()=>go(pointOnPath(steps.length-1));
+$('next').onclick=()=>run(pointOnPath(Math.min(steps.length-1,Math.floor(pointOnPath(at))+1)));
+$('play').onclick=()=>{
+  if(sign){go(at);return;}
+  if(pointOnPath(at)===steps.length-1)go(pointOnPath(0));
+  run(pointOnPath(steps.length-1));
+};
+$('time').oninput=e=>go(pointOnPath(+e.target.value));
+$('export').onclick=()=>{
+  const textStation=t=>Number.isFinite(t)?t:'out';
+  const unit=fan?'degrees':'mm';
+  const coordinate=t=>Number.isFinite(t)?(fan?8:6)*(t-m/2):'out';
+  const lines=['step,'+noun+',action,from_station,to_station,from_'+unit+',to_'+unit];
+  for(let j=1;j<steps.length;j++){
+    const from=pointOnPath(j-1),to=pointOnPath(j);
+    const i=steps[Math.max(from,to)].i,a=steps[from].p[i],b=steps[to].p[i];
+    const action=a===Infinity?'insert':b===Infinity?'remove':fan?'rotate':'slide';
+    lines.push([j,i+1,action,textStation(a),textStation(b),coordinate(a),coordinate(b)].join(','));
+  }
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv'}));
+  link.download=[document.body.dataset.puzzle||'cross',n,m,direction()===1?'out':'in'].join('-')+'.csv';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
 $('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;

@@ -12,7 +12,7 @@
 <div><div class="kicker">Sliding puzzle &nbsp; / &nbsp; 3 shapes</div>
 <h1>Cantilever staircase</h1>
 <p>Twelve cuboids form a sliding plate. Alternate it with its mirror image. The stack grows diagonally, with <b>239 steps</b> to free six plates.</p>
-<div class="actions"><a class="button primary" href="#motion">Play the solution ↓</a><a href="#print">Download STLs</a></div></div>
+<div class="actions"><a class="button primary" href="#motion">View the solution ↓</a><a href="#print">Download STLs</a></div></div>
 <img src="img/stairs.png" width="1300" height="1060" alt="Six cantilevered layers, each shifted a little farther out.">
 </section>
 <section id="motion">
@@ -26,16 +26,17 @@
 </div>
 <div class="panel">
 <div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><input type="hidden" id="m" value="3"></div>
+<div class="row"><label class="direction"><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label><button id="export" title="Save the selected sequence as a spreadsheet-friendly file">Move list ↓ CSV</button></div>
 <div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
 <input type="range" min="0" value="0" id="time" aria-label="Step">
 <div class="row controls">
-<button id="first" title="Assembled" aria-label="Assembled">|←</button><button id="prev" title="Previous step" aria-label="Previous step">←</button>
+<button id="first" title="Start" aria-label="Start">|←</button><button id="prev" title="Previous step" aria-label="Previous step">←</button>
 <button id="play" class="primary">Play</button>
-<button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="Separated" aria-label="Separated">→|</button>
+<button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="End" aria-label="End">→|</button>
 <select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
 <div id="cue"><span id="dot"></span><span id="action"></span></div>
 <div id="tracks"></div>
-<div class="small">Odd plates slide left, even ones toward you as station numbers rise. Each step moves a single plate. Start at the end and step backward to assemble.</div>
+<div class="small">Odd plates slide left, even ones toward you as station numbers rise. Each step moves a single plate. Choose Assemble to start with the pieces apart.</div>
 </div></div>
 <noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
 </section>
