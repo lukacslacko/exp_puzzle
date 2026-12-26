@@ -149,9 +149,10 @@ def relaxed(k,c=.3):
     return vals
 
 
-def test(k,p,debug=False,quick=False):
+def test(k,p,debug=False,quick=False,stops=None):
     c=p.play if quick else 0
-    stops=relaxed(k,c) if quick else [limit(i) for i in range(k+1)]
+    if stops is None:
+        stops=relaxed(k,c) if quick else [limit(i) for i in range(k+1)]
     d=stops[-1]+2*c
     parts=p.start(k)
     for i,(name,part) in enumerate(parts.items()):

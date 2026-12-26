@@ -9,9 +9,10 @@ from .solid import arrays
 from .stride import Stride,swap,limit,relaxed,axis
 
 
-def poses(k,printed):
+def poses(k,printed,stops=None):
     c=.3 if printed else 0
-    stops=relaxed(k) if printed else [limit(i) for i in range(k+1)]
+    if stops is None:
+        stops=relaxed(k) if printed else [limit(i) for i in range(k+1)]
     d=stops[-1]+2*c
     xy=lambda i,u:axis(k-i,u)[:2]
     position={'A':(0,-8),'B':(0,0)}
