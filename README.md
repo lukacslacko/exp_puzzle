@@ -9,3 +9,7 @@ Here a step is an entire continuous motion of one rigid piece, with every other 
 We distinguish the ideal contact geometry, a graph of allowed motions, and a printable approximation with clearance. Each needs its own checks.
 
 [MIT license](LICENSE). External references remain with their respective authors.
+
+## Designs
+
+[Crossed plates](CROSS.md) uses one repeated plate and one fixed stand. Includes printable STL pairs, assembly notes, proof and computational checks. Experimental fits, untested on a printer.

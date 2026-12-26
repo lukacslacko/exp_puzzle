@@ -4,7 +4,6 @@ Plate numbers are zero-based, starting on the stand. In the discrete model
 0 is the home end of a stroke and m its far end. 'out' denotes separation.
 """
 from collections import deque
-from functools import lru_cache
 
 
 def stops(m):
