@@ -4,54 +4,7 @@
 <title>Two shuttles · Exponential puzzles</title>
 <meta name="description" content="See how the same six shapes can force a quadratic exponent. Compare an ideal tooth with the printable version and count the moves saved by clearance.">
 <link rel="stylesheet" href="style.css">
-<style>
-.hero{padding-block:1.75rem}.hero p{max-width:40ch}
-.hero img{max-height:405px;object-fit:contain}
-button,select{font-size:14px}
-#motion .row{gap:9px}
-#motion .playground{grid-template-columns:1.33fr 1fr;margin-top:1.2rem}
-.stage{min-height:390px}
-#options{background:var(--warm);border-radius:8px;padding:13px 15px}
-#options label{white-space:nowrap}
-#home,#apart,#advance,#release{padding:7px 10px;min-height:36px;font-size:13px}
-#action{font-weight:600;max-width:48ch}
-#cue{margin-top:.25rem;min-height:2.9rem}
-#now{font-size:clamp(2rem,4vw,2.95rem)}
-#detail{background:#18383c;color:#fff;padding:1rem;border-radius:10px;font-variant-numeric:tabular-nums}
-#detail svg{width:100%;display:block;border-radius:5px;margin:9px 0}
-#detail p,#detail .row{font-size:14px}
-#detail p{color:#dbeae7;margin:5px 0 0}
-#space{display:flex;align-items:center;padding:3px 0}
-#space i{height:7px;background:#a5e1d4;border-radius:3px;flex-shrink:0}
-#space i:nth-child(2){height:16px;background:#f16a43;width:6%;border-radius:2px}
-#space-labels{font-family:ui-monospace,Menlo,monospace;font-size:12px!important;color:#dbeae7}
-#rule{min-height:42px}
-#play{min-width:78px}
-#xform{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:.8rem 0 0}
-#xform span{padding:3px 6px;border:1px solid #aac2b9;border-radius:4px;font-size:14px}
-#xform span:last-child{background:var(--ink);color:var(--paper)}
-#stair svg{display:block;width:100%;max-width:430px;margin:auto;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#stair label{font-size:14px}
-#stair>div{justify-content:center}
-#interpret{font-size:1.1rem}
-#ideal-trips,#loose-trips{font:2rem Georgia,serif;color:#ffcc7b}
-#compare{background:#ffffff0b;padding:1.25rem;border-radius:9px}
-#compare p{margin:0 0 1.15rem;font-size:15px}
-#compare p:last-child{margin:0}
-.tablebox td,.tablebox th{white-space:nowrap}
-tr[data-k].selected{background:#e2ede5}
-#files figure{max-width:475px;margin:auto}
-#motion .panel{padding:0}
-@media(max-width:800px){#motion .playground{grid-template-columns:1fr}.stage{min-height:285px}.hero img{max-height:285px}#options{padding:10px}#options select{margin-left:2px}#motion .controls{gap:5px}#motion .controls button{padding:8px}#direction{margin:0}#detail p{font-size:13px}}
-#cam-canvas{padding:10px 15px 20px;background:#eeefe6;border-radius:12px}
-#cam-canvas svg{width:100%;margin:auto;display:block;max-width:440px;font-size:13px;fill:var(--ink)}
-#cam-canvas .row{justify-content:center;gap:8px}
-#cam-canvas input{margin:.65rem 0 1.2rem}
-#reading b{font:1.75rem Georgia,serif}
-#reading{margin:1rem 0;justify-content:start;gap:15px 30px}
-#profile-desc{min-height:3.1em}
-#cam-plot text{fill:#4a6364}
-</style></head>
+<link rel="stylesheet" href="shuttles.css"></head>
 <body>
 <header><a href="./">Exponential puzzles</a><nav><a href="#motion">Solution</a><a href="#count">Counting</a><a href="#cam">Cam</a><a href="#files">Print files</a><a href="scale.html">Open frames</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE.md">Proof ↗</a></nav></header>
 <main>
@@ -173,6 +126,7 @@ tr[data-k].selected{background:#e2ede5}
 <p>Print the case, both shuttles, the head and one X slide. Add a Y slide underneath for the next size. Then alternate X and Y. Reuse every earlier part.</p>
 <div class="actions"><a class="button primary" href="files/stride.zip" download>STLs and move lists ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/STRIDE-PRINT.md">Assembly guide ↗</a></div>
 <p class="small">The first set is about 69 g of PLA in the slicer. All six files passed offline slicing. No physical print has been tested. Support removal, friction and possible shortcuts remain unverified. Lists cover one to four cams.</p>
+<p><a href="order.html">Try straight and parabolic walls in different orders →</a></p>
 <p><a href="clearance.html">Why uniform clearance limits growth →</a></p>
 <p><a href="scale.html">See a version with 6 mm stations and growing plates →</a></p>
 </div><figure><img src="img/stride.png" width="1380" height="1120" loading="lazy" alt="Two green and blue slides under the head in a fixed housing. The shuttles project to the right."></figure></section>

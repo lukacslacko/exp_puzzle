@@ -2,7 +2,7 @@
 
 **Proposed sharpening for a fixed catalogue of semialgebraic solids.** In this class a small uniform inset of size ε gives an upper bound proportional to **1/ε**, with a factor exponential in the number of bodies. The exponent of 1/ε stays at one even if the fine positions are distributed among many pieces.
 
-A semialgebraic solid is given by a finite Boolean combination of polynomial equalities and inequalities with real coefficients. This covers finite unions of cuboids, arbitrary polyhedra, balls, circular cylinders, cones, many algebraic cams and the [exact squaring gate](THEORY.md). No semialgebraic claim is made for the logarithmic profile in [Two shuttles](STRIDE.md) or an exact helical thread. For less restricted shapes see the [elementary but weaker bound](CLEARANCE.md).
+A semialgebraic solid is given by a finite Boolean combination of polynomial equalities and inequalities with real coefficients. This covers finite unions of cuboids, arbitrary polyhedra, balls, circular cylinders, cones, many algebraic cams the [exact squaring gate](THEORY.md) and the [straight and parabolic cams](ORDER.md). No semialgebraic claim is made for the logarithmic profile in [Two shuttles](STRIDE.md) or an exact helical thread. For less restricted shapes see the [elementary but weaker bound](CLEARANCE.md).
 
 ## Result
 

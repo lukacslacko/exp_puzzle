@@ -1,5 +1,7 @@
 # A fixed catalogue with doubly exponential step count
 
+[Compare repeated squaring with the square exponent](https://lukacslacko.github.io/exp_puzzle/order.html#powers). The [two-profile proof](ORDER.md) obtains both rates in one housing by changing only the order of the cams.
+
 **Construction for exact solids.** This uses the one-moving-piece metric. It exploits contact precision and would make a terrible large physical puzzle. It is independent of the printable crossed plates. This is a proposed proof, open to checking. No historical priority claim.
 
 For every k ≥ 2 use k+1 slides Q₀,…,Qₖ, a fixed housing H and two shuttles A and B. Thus **N = k+4** pieces. Only the multiplicities of two slide shapes depend on k. All dimensions below are constants. The goal is complete separation. There is a stepwise path, and every such path needs at least

@@ -270,9 +270,28 @@ def bar_sample():
     shot('sample-bar',1180,720,102,(-179,-315,154),(-23.5,-42,-1.5))
 
 
+def orders():
+    start()
+    part('order-X-L','21af9f',(-23,0,0),(0,-90,0),bevel=.13)
+    part('order-X-P','ed9935',(23,0,0),(0,-90,0),bevel=.13)
+    shot('orders',1290,1040,111,(63,-135,373),(0,0,0))
+
+    start()
+    # LLPL from the input upwards. The bottom recess is unused.
+    part('order-head-L','21af9f',(12,0,-4),(-90,0,0),bevel=.19)
+    for j,(axis,letter,offset) in enumerate((('X','P',0),('Y','L',.1875),('X','L',1.5),('Y','L',12)),1):
+        paint='ed9935' if letter=='P' else '21af9f' if j<4 else '354e60'
+        pt=(offset,12) if axis=='X' else (12,offset)
+        part('order-'+axis+'-'+letter,paint,(*pt,-6.5-25*j),
+             (0,90,0) if axis=='X' else (-90,0,0),bevel=.17)
+    shot('order-stack',1040,1270,177,(275,-255,119),(9,9,-53))
+
+
 if __name__ == '__main__':
     import sys
-    if 'bar-sample' in sys.argv:
+    if 'order' in sys.argv:
+        orders()
+    elif 'bar-sample' in sys.argv:
         bar_sample()
     elif 'identical' in sys.argv:
         identical()

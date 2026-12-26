@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Straight and parabolic cams · Exponential puzzles</title>
+<meta name="description" content="Order two cam profiles to set a 12/2^(k²) mm stride. See how a double exponential follows from repeated squaring.">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shuttles.css">
+<style>
+.hero{grid-template-columns:1.04fr 1fr}.hero h1{font-size:clamp(3rem,5.9vw,5.3rem)}.hero p{font-size:1.14rem}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:20px;align-items:center}
+.layout>div{min-width:0}#letters{display:flex;gap:8px;margin:.7rem 0}.cam{flex:1 1 0;max-width:102px;padding:7px;flex-direction:column;min-width:0;width:99px;gap:3px}
+.cam svg{width:100%;max-width:70px}.cam.L{color:#086762;background:#d7eee6;border-color:#629a90}.cam.P{background:#ffdfaf;color:#813306;border-color:#eda750}
+.cam:hover{color:white!important}
+#preset,#swap{padding:5px 10px;min-height:36px;font-size:13px}#wall-order{font:1.6rem Georgia,serif}
+.layout table{margin:.5em 0;font-size:15px}.layout table td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#trail{font-size:17px}#xform span{white-space:nowrap}#now{font-size:clamp(1.65rem,3vw,2.4rem)}
+#powers{align-items:start}#powers .formula{line-height:1.45;font-size:clamp(1.65rem,3vw,2.7rem);overflow-wrap:anywhere}
+#powers .small{color:#c3dfda}#power-count{accent-color:#ffc35c}
+#readout{min-width:0;border:1px solid #ffffff3d;border-radius:8px;padding:20px}
+#readout p{font-size:15px;margin-top:1.2em;margin-bottom:.3em}
+#readout #word{font:1.3rem ui-monospace,Menlo,monospace;letter-spacing:.07em;color:#ffcb6f;overflow-wrap:anywhere}
+#prog-power{overflow-wrap:anywhere}
+.powerbar{height:9px;border-radius:3px;background:#ffffff20;margin:6px 0;overflow:hidden}
+.powerbar div{background:#73dcc8;height:100%}#middle-fill{background:#ffbd53}
+#file-picture{max-height:510px;object-fit:contain}
+@media(max-width:800px){.hero,.layout{grid-template-columns:1fr;gap:15px}.layout table{font-size:14px}.layout table td{padding-right:7px}.layout .row{gap:7px}#wall-order{font-size:19px}#motion .row{gap:7px}#motion .layout .row span{display:none}#letters{justify-content:center}.cam{font-size:13px;padding:5px}#powers{font-size:16px}}
+</style></head>
+<body data-puzzle="order">
+<header><a href="./">Exponential puzzles</a><nav><a href="#motion">Cam order</a><a href="#powers">Why squaring?</a><a href="#files">Print files</a><a href="stride.html">Single profile</a></nav></header>
+<main>
+<section class="hero"><div>
+<div class="kicker">Sliding puzzle &nbsp; / &nbsp; 9 fixed shapes</div>
+<h1>Straight and parabolic cams</h1>
+<p>Two shuttles take turns moving right. A stack of cams controls how far one can get ahead. A straight wall divides the allowance by eight. A parabola squares it in units of 24 mm.</p>
+<div class="actions"><a href="#motion" class="button primary">Swap the two cams ↓</a><a href="#powers">Compare growth ↓</a></div></div>
+<figure><img src="img/orders.png" width="1290" height="1040" alt="Cam recesses, with a straight green wall at left and a curved orange wall at right."><figcaption>L divides by 8. P maps x to x² / 24 with distances in millimetres.</figcaption></figure>
+</section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; One piece per turn</div>
+<h2>Change a wall or reverse the order</h2>
+<p>The first active cam is on the left. Select a wall to switch between L and P. The dark input slide carries no active wall. Advance two steps to see one full stride. Use Release to jump to the last pair of moves.</p>
+<div class="row small" id="options">
+<label>Cams <select id="k"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label>Fit <select id="fit"><option value="ideal">Ideal</option><option value="stl">STL clearance</option></select></label>
+<label><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label>
+<b id="pieces"></b>
+</div>
+<div class="layout"><div>
+<div class="row"><b id="wall-order"></b><span class="small">Input → head</span><button id="swap">Reverse</button><button id="preset">Set exponent to k²</button></div>
+<div id="letters"></div>
+<div class="small">Ideal exponent &nbsp; <strong id="trail"></strong></div>
+</div>
+<div><table><thead><tr><th>Variant</th><th>Stride</th><th>Route steps</th></tr></thead>
+<tbody><tr><td>Ideal</td><td id="ideal-gap"></td><td id="i-steps"></td></tr>
+<tr><td>Print</td><td id="print-gap"></td><td id="p-steps"></td></tr></tbody></table>
+<p class="small">Both counts include the same 96 mm trip and full removal. They are upper bounds.</p></div>
+</div>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><canvas id="model" aria-label="Rotatable model of the two shuttles, housing and cam stack"></canvas></div>
+<div class="row tools small"><label><input id="case" type="checkbox" checked> Hide housing</label><label><input id="decks" type="checkbox"> Hide slides</label><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row"><div><span class="number" id="now">4</span><span class="step" id="total"></span></div></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<input type="range" min="0" value="4" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" aria-label="Start">|←</button><button id="prev" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" aria-label="Next step">→</button><button id="last" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value="1.25">1×</option><option value="5">4×</option><option value="40">32×</option><option value="1280">1024×</option></select></div>
+<div class="row controls" style="margin:9px 0 14px"><button id="home">Home</button><button id="advance">First stride</button><button id="release">Release</button><button id="apart">Apart</button></div>
+<div id="detail">
+<div class="row"><strong>Tooth in plan</strong><span id="step-size"></span></div>
+<svg viewBox="0 0 370 184" role="img" aria-label="A red square inside a yellow tapered slot. The square touches one wall at a time.">
+<rect width="370" height="184" fill="#ffca64"/>
+<path id="slot" fill="#34575b"/>
+<path id="line" stroke="#fff9" stroke-dasharray="3 5" d="M1 71H370"/>
+<g id="tooth"><rect width="62" height="62" fill="#f35f3a" stroke="#ad381d" stroke-width="1"/><text x="31" y="39" text-anchor="middle" fill="#40251d" font-size="21">B</text></g>
+<text x="23" y="35" fill="#663d12" font-size="21">A</text></svg>
+<div id="space-labels" class="row"><span id="freeA"></span><span id="freeB"></span></div>
+<div id="space"><i></i><i></i><i></i></div>
+<p id="rule"></p>
+</div>
+</div></div>
+<div id="xform"></div>
+<p class="small" id="xdesc"></p><div class="row small"><span>Slides from Q0 &nbsp; <b id="rowfiles"></b></span><a id="point-order" href="#motion">Link to this stack</a></div>
+</section>
+<section class="split" id="count">
+<div>
+<div class="kicker">02 &nbsp; / &nbsp; Distance and turns</div>
+<h2>Why a straight exit takes so many turns</h2>
+<p>The graph measures the two rightward displacements. Moving red alone goes up. Moving yellow alone goes right. Their tooth confines the path to the green strip.</p>
+<p>The dashed diagonal moves both pieces at once. Under the one-piece rule the solution has to zigzag, even when the shuttles are almost touching.</p>
+<p id="interpret"></p>
+<p class="small">This graph isolates the aligned part of the trip. The full route keeps going straight for 96 mm even after some guides have ended. It gives an upper bound.</p>
+</div>
+<figure id="stair"><svg viewBox="0 0 360 354" role="img" aria-label="A staircase of one-body moves in the allowed diagonal strip"></svg>
+<div class="row"><label><input type="checkbox" id="zoom"> Magnify the first four strides</label></div>
+</figure>
+</section>
+<section id="powers" class="math split">
+<div>
+<div class="kicker">03 &nbsp; / &nbsp; The exponent</div>
+<h2>Where does the second power of two come from?</h2>
+<p>Start with 12 mm. Count how many allowances fit into 24 mm. At first that ratio is 2. A parabolic cam squares the ratio.</p>
+<div class="formula">2 → 4 → 16 → 256<br>→ 65,536 → 4,294,967,296</div>
+<p>After <i>k</i> squarings the ratio is 2<sup>2ᵏ</sup>. The shuttles have a fixed distance to cover, so the turn count grows in proportion.</p>
+<p>Write the allowance as 12 / 2<sup>e</sup> mm. A straight cam adds 3 to <i>e</i>. A parabolic cam doubles <i>e</i> and adds 1. Choosing the order at each size can give exactly <i>e</i> = <i>k</i>².</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/ORDER.md#why-an-order-always-exists">Why a suitable order exists for every k ↗</a>
+</div>
+<div id="readout">
+<div class="row"><label for="power-count">Cams &nbsp; <b id="how-many">6</b></label><span id="power-pieces" class="small"></span></div>
+<input type="range" min="1" max="18" value="6" id="power-count">
+<div class="small">Bars compare the exponent <i>e</i> in 12 / 2<sup>e</sup> mm.</div>
+<p>All straight &nbsp; e = 3k = <strong id="linear-e"></strong></p><div class="powerbar"><div id="linear-fill"></div></div><div class="small" id="linear-amount"></div>
+<p>Selected order &nbsp; e = k² = <strong id="square-e"></strong></p><div class="powerbar"><div id="middle-fill"></div></div><div class="small" id="middle-amount"></div>
+<p>All parabolic &nbsp; e = 2<sup>k</sup>−1 = <strong id="double-e"></strong></p><div class="powerbar"><div id="double-fill"></div></div><div class="small" id="double-amount"></div>
+<p>Order for the square exponent</p>
+<output id="word" for="power-count"></output>
+<p id="prog-power"></p><a id="demonstrate" href="#motion">Load this order ↑</a>
+</div>
+</section>
+<section class="split" id="files"><div>
+<div class="kicker">04 &nbsp; / &nbsp; Print files</div>
+<h2>What would survive printing?</h2>
+<p>For <a href="?order=LLPL#motion">LLPL</a> the exact mechanism needs at least <strong>43,551 steps</strong>. The matching STL files admit a <a href="?order=LLPL&amp;fit=stl#motion">218-step route</a>. At this scale the 0.30 mm allowance is much larger than the intended gap.</p>
+<p>For the first test use <a href="?order=P&amp;fit=stl#motion">P</a>. Print the housing, both shuttles, X-L and head-P. Q0 is the input slide. Its own recess has no pin below, so it contributes no letter.</p>
+<p class="small">The ZIP includes all nine shapes, a parts table and both move lists for every order of one to four cams. About 69 g of PLA for the first five pieces in the slicer. Sliced offline and untested in plastic.</p>
+<div class="actions"><a href="files/order.zip" class="button primary" download>STLs and lists ↓</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/ORDER-PRINT.md">Assembly guide ↗</a></div>
+<p class="small"><a href="selector.html#single">For stops you can see, try the 3 mm plate design →</a></p></div>
+<figure><img id="file-picture" loading="lazy" src="img/order-stack.png" width="1040" height="1270" alt="Four cams with an extra input slide, spread vertically."><figcaption>LLPL read from the dark input upwards, with extra space between slides. Green marks straight walls and orange marks a parabola.</figcaption></figure>
+</section>
+</main><footer><a href="./">← All puzzles</a><a href="https://github.com/lukacslacko/exp_puzzle/blob/main/puzzle/order.py">CAD, algorithm and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="order.js"></script><script src="stride.js"></script>
+</body></html>

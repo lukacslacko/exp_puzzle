@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const mixed=document.body.dataset.puzzle==='order';
 const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:0});
 function mm(x){
   if(Math.abs(x)<1e-10)return '0 mm';
@@ -8,15 +9,20 @@ function mm(x){
 }
 const clip=x=>Math.min(1,Math.max(0,x)),smooth=x=>x*x*(3-2*x);
 const mobile={H:'#264951',A:'#f6b640',B:'#e24931',head:'#218d78',X:'#1ba4a6',Y:'#3271a4'};
-function plan(k,slack){
+function plan(k,slack,word=''){
   const stops=[12],c=slack?.30:0;
   for(let i=1;i<=k;i++){
     const x=stops[i-1];
+    if(word){
+      const j=Math.floor(4*x),t=4*x-j;
+      const y=word[i-1]==='L'?x/8:slack?(j*j+t*(2*j+1))/384:x*x/24;
+      stops.push(y+c);continue;
+    }
     const y=x<=1?0:x<=4?(x-1)/3:x<=8?1+.75*(x-4):Math.min(8,x-4);
     stops.push(slack?+(y+c).toFixed(10):i<3?[12,8,4][i]:2**(9-i*i));
   }
   const q=stops[k],d=q+2*c,pairs=Math.ceil(96/d),begin=k+2,free=begin+2*pairs,end=free+k+2;
-  return {k,slack,c,stops,q,d,pairs,begin,free,end};
+  return {k,slack,c,stops,q,d,pairs,begin,free,end,word};
 }
 function pose(P,time){
   const {k,c,q,d,begin,free}=P;
@@ -43,13 +49,13 @@ function pose(P,time){
 function move(P,i,rev){
   const {k,stops,begin,free}=P;
   const letter=j=>j===k?'head':(k-j)%2?'X':'Y';
-  const name=j=>j===k?'the head':'Q'+j+' ('+letter(j)+')';
+  const name=j=>P.word?'Q'+j+' ('+letter(j)+'-'+('L'+P.word)[j]+')':j===k?'the head':'Q'+j+' ('+letter(j)+')';
   if(i<=0||i>P.end)return ['H',rev?'Assembled':'All parts separated'];
   if(i<begin){
     const j=i-1;
     return [letter(j),(rev?'Return ':'Set ')+name(j)+' to '+mm(rev?(j?-8:-6):stops[j])];
   }
-  if(i===begin)return ['A',rev?'Bring A back to the stop':'Slide A across to the green stops'];
+  if(i===begin)return ['A',rev?'Bring A back to the stop':'Slide A across to the two stops'];
   if(i<free){
     const id=(i-begin)%2?'B':'A',at=pose(P,rev?i-1:i);
     return [id,(rev?'Move ':'Advance ')+id+' to '+mm(id==='A'?at.a:at.b)];
@@ -76,7 +82,10 @@ function model(s){
     if(bare&&id.startsWith('Q'))continue;
     const j=P.k-Number(id.slice(1));
     const key=id.startsWith('Q')?(j===0?'head':j%2?'X':'Y'):id;
-    view.draw(data[key],v=>v.map((q,i)=>q+p[i]),mobile[key]);
+    if(P.word&&id.startsWith('Q')){
+      const letter=('L'+P.word)[P.k-j];
+      view.draw(data[key+'-'+letter],v=>v.map((q,i)=>q+p[i]),j===P.k?'#466069':letter==='L'?'#21af9f':'#e79a3d');
+    }else view.draw(data[key],v=>v.map((q,i)=>q+p[i]),mobile[key]);
   }
   view.end();
 }
@@ -103,7 +112,8 @@ function draw(){
   const s=pose(P,t),rev=(sign||direction())===-1;
   model(s);detail(s);
   const [color,text]=move(P,rev?Math.ceil(t):Math.floor(t)+1,rev);
-  $('dot').style.background=mobile[color];
+  const id=mixed&&text.match(/Q(\d+)/);
+  $('dot').style.background=id?(+id[1]===0?'#466069':P.word[+id[1]-1]==='L'?'#21af9f':'#e79a3d'):mobile[color];
   $('action').textContent=text;
   $('now').textContent=fmt(Math.floor(convert(t)));
   $('total').textContent='of '+fmt(P.end)+' steps';
@@ -157,14 +167,15 @@ function compare(){
 }
 function select(initial=false){
   const k=+$('k').value;
-  P=plan(k,$('fit').value==='stl');
+  P=plan(k,$('fit').value==='stl',mixed?order:'');
   $('pieces').textContent=k+4+' pieces · '+fmt(P.pairs)+' pairs';
   $('xform').innerHTML='<b class="small">Cam limits</b> '+P.stops.map(x=>'<span>'+mm(x)+'</span>').join(' → ');
   $('xdesc').textContent=(P.slack?'The tooth adds 0.60 mm of room. ':'The head limits the stride. ')+
     'One feasible route is shown. Counts include separation. '+(P.slack?'Meshes come from the STL files.':'The curved tip is approximated by straight segments for display.');
   $('zoom').checked=P.pairs>48;
   for(const row of document.querySelectorAll('tr[data-k]'))row.classList.toggle('selected',+row.dataset.k===k);
-  if(!initial){$('depth').value=k;compare();}
+  if(mixed)updateOrder(P);
+  else if(!initial){$('depth').value=k;compare();}
   graph();
   seek(direction()===-1?P.end:P.begin);
 }
@@ -200,20 +211,27 @@ $('play').onclick=()=>{
 };
 $('case').onchange=$('decks').onchange=draw;
 $('reset').onclick=()=>{view.reset();$('decks').checked=false;draw();};
-$('depth').onchange=compare;
+if(!mixed)$('depth').onchange=compare;
 $('zoom').onchange=()=>{graph();draw();};
-$('gaps').innerHTML=Array.from({length:6},(_,k)=>{
+if(!mixed)$('gaps').innerHTML=Array.from({length:6},(_,k)=>{
   const d=k?plan(k,false).d:12;
   return '<tr data-k="'+k+'"><td>'+k+'</td><td>'+mm(d)+'</td><td>'+mm(24/2**(2**k))+'</td></tr>';
 }).join('');
 const url=new URLSearchParams(location.search);
 if(['1','2','3','4','5'].includes(url.get('k')))$('k').value=url.get('k');
 if(url.get('fit')==='stl')$('fit').value='stl';
-select(true);compare();
+if(mixed)configureOrder(url);
+select(true);if(!mixed)compare();
 async function loadMeshes(){
   const response=await fetch('stride.json');
   if(!response.ok)throw Error('Missing display meshes');
-  models.ideal=await response.json();draw();
+  const ideal=await response.json();
+  if(mixed){
+    const cams=await fetch('order.json');
+    if(!cams.ok)throw Error('Missing order.json');
+    Object.assign(ideal,await cams.json());
+  }
+  models.ideal=ideal;draw();
   const maps={
     H:([x,y,z])=>[46-z,y-51,x-10.5],
     A:([x,y,z])=>[x-36,y-36,z],
@@ -222,9 +240,15 @@ async function loadMeshes(){
     X:([x,y,z])=>[z-20,y-22,19-x],
     Y:([x,y,z])=>[x-22,z-20,19-y]
   };
+  if(mixed){
+    for(const key of ['head','X','Y']){
+      for(const ch of 'LP')maps[key+'-'+ch]=maps[key];
+      delete maps[key];
+    }
+  }
   const names=Object.keys(maps);
   models.stl=Object.fromEntries(await Promise.all(names.map(async key=>[
-    key,await stl('files/stride-'+(key==='H'?'case':key)+'.stl',maps[key])
+    key,await stl('files/'+(key.includes('-')?'order-':'stride-')+(key==='H'?'case':key)+'.stl',maps[key])
   ])));
   draw();
 }

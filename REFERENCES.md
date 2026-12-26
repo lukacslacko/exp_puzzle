@@ -23,4 +23,6 @@ The links below point to the authors or to descriptions. No third-party puzzle f
 
 ## What remains open here
 
-I did not find an external proof for the precise fixed-catalogue, single-piece metric. That is a search result, not a claim of novelty. The [exact construction](THEORY.md) and [restricted upper bounds](BOUNDS.md) address different assumptions. A particularly interesting target is growth faster than exponential with a fixed catalogue of simple solids and a genuine uniform tolerance, outside the bounded-workspace hypotheses.
+I did not find an external proof for this precise fixed-catalogue, single-rigid-body separation question. The closest sources above use different move rules or changing geometry. No historical priority claim is intended.
+
+The [straight and parabolic construction](ORDER.md) and [identical-copy construction](IDENTICAL.md) address the square exponent in different shape classes. The [clearance argument](CLEARANCE.md) now covers unlimited workspace with a uniform buffer. It leaves open how much uncontrolled tilt actual loose prints permit. The [path-length proof](LENGTH.md) uses published real-algebraic results and lists those sources at the relevant steps.

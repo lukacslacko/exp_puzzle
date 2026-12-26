@@ -4,7 +4,20 @@
 
 How many steps does it take to separate a stack of rigid pieces? Count one continuous motion of a single piece as one step, however often it turns or changes direction. Play the path backwards to assemble. Each printable design has one local degree of freedom in its ideal assembled pose. The proofs concern exact fits. The STLs add clearance.
 
-[![Six all-cuboid sliders form a cantilevered staircase](docs/img/stairs.png)](https://lukacslacko.github.io/exp_puzzle/stair.html)
+## What a square exponent costs
+
+Write N for the **total** number of pieces. In each ideal family log₂ of the minimum grows as N² + O(N). The proofs use either k = N−2 interfaces or k = N−4 active cams. This distinction matters for finite counts.
+
+|Design|Shapes across all sizes|Where scale enters|What to try|
+|---|---|---|---|
+|[Identical copies](IDENTICAL.md)|1|Infinitely many grooves in the ideal surface|[One file, 3 mm stops](https://lukacslacko.github.io/exp_puzzle/selector.html?span=195&k=3#motion)|
+|[Selectable grooves](POSITIONS.md)|2|One setting for the whole stack|[Map of working positions](https://lukacslacko.github.io/exp_puzzle/selector.html#positions)|
+|[Nested tracks](RELIEF.md)|2|Each successive layer reads a finer groove|[Follow three pins](https://lukacslacko.github.io/exp_puzzle/bands.html?span=245&n=4#motion)|
+|[Two wall profiles](ORDER.md)|9|A decreasing stride, using only planes and parabolic cylinders|[Swap L and P](https://lukacslacko.github.io/exp_puzzle/order.html#motion)|
+|[A single cam profile](STRIDE.md)|6|A decreasing stride, using one special curve|[Watch the gap](https://lukacslacko.github.io/exp_puzzle/stride.html#motion)|
+|[Open frames](SCALE.md)|2 per size, both change|A larger frame keeps a 6 mm pitch|[Four sizes](https://lukacslacko.github.io/exp_puzzle/scale.html#files)|
+
+The first three rows have infinitely many features in the ideal construction. Their **finite prints** implement a few settings. The cam rows have fixed, finite descriptions but lose their fine strides under ordinary play. [Uniform clearance](CLEARANCE.md) and [the semialgebraic refinement](LENGTH.md) quantify the tradeoff. For the [simpler exponential designs](#five-fixed-size-print-packs) the same print files work at every depth.
 
 ## One shape with a quadratic exponent
 
@@ -59,6 +72,14 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 |---|---|
 |[![Guide and button](docs/img/key.png)](MONO.md)|[![Two-centre fan](docs/img/fan.png)](FAN.md)|
 
+## Two simple wall profiles
+
+Start with 12 mm of travel and write the current allowance as 12 / 2^e mm. A straight cam L adds 3 to e. A parabolic cam P doubles e and adds 1. **LLPL** gives 0 → 3 → 6 → 13 → 16. The [ordering proof](ORDER.md) works for every k. Each stack uses k+4 pieces. For all P the reciprocal in units of 24 mm squares at each cam and gives a double exponential.
+
+[![Undersides of linear and parabolic cams](docs/img/orders.png)](https://lukacslacko.github.io/exp_puzzle/order.html)
+
+[Compare growth](https://lukacslacko.github.io/exp_puzzle/order.html#powers) · [Print pack](https://lukacslacko.github.io/exp_puzzle/files/order.zip) · [Assembly guide](ORDER-PRINT.md). The four-cam LLPL mechanism needs at least 43,551 steps in ideal geometry. The printed allowances already permit a 218-step route. The pack covers all 30 one- to four-cam orders.
+
 ## Quadratic exponent with a fixed catalogue
 
 [Two shuttles](STRIDE.md) use the same six shapes across all sizes. With k cams and N = k+4 pieces the minimum for exact solids is Θ(2^(k²)). At k=4 the ideal puzzle takes **at least 1,021 steps**. With the extra clearance in the actual STL files I can exhibit a **180-step route**. This makes the loss from printing visible. The prototype is sliced, untested in plastic.
@@ -105,6 +126,8 @@ python -m puzzle.stair
 python -m puzzle.gate
 python -m puzzle.stride
 python -m puzzle.stride_pack
+python -m puzzle.order
+python -m puzzle.order_pack
 python -m puzzle.scale
 python -m puzzle.bands
 python -m puzzle.bands_pack
@@ -119,6 +142,6 @@ python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/order.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- order`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

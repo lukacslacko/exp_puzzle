@@ -30,7 +30,7 @@ def poses(k,printed,stops=None):
         b=min(96,i*d)
         yield move('B',(b,0))
         assert -c-1e-8<=b-position['A'][0]<=stops[-1]+c+1e-8
-        yield move('A',(b+c,stops[-1]) if i<pairs else None)
+        yield move('A',(min(96,b+c),stops[-1]) if i<pairs else None)
     yield move('B',None)
     for i in range(k,-1,-1):
         yield move(f'Q{i}',None)
