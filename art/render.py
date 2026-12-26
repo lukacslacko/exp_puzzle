@@ -88,5 +88,28 @@ def cross():
     part('cross-plate',palette[2],(23,10,9),(0,-90,0))
     shot('pair',1280,950,142,(120,-160,224),(0,0,5))
 
+
+def fan():
+    for gap,count,name in [(0,5,'fan'),(23,3,'open')]:
+        start()
+        part('fan-stand',palette[0],(0,0,-9.5),(0,0,0),bevel=.23)
+        for i in range(count):
+            angle=180*(i%2)-12
+            a=math.radians(angle)
+            x,y=40.044037, -5.77733
+            part('fan-blade',palette[i+1],
+                 ((48 if i%2 else -48)+x*math.cos(a)-y*math.sin(a),
+                  x*math.sin(a)+y*math.cos(a), (8.4+gap)*(i+1)-9.9),
+                 (180,0,angle),bevel=.21)
+        if gap:
+            shot(name,1100,1100,194,(120,-240,120),(0,0,35))
+        else:
+            shot(name,1300,1120,199,(-132,-220,190),(0,0,13))
+
+
 if __name__ == '__main__':
-    cross()
+    import sys
+    if 'fan' in sys.argv:
+        fan()
+    else:
+        cross()
