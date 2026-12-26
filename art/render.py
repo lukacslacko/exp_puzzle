@@ -120,9 +120,27 @@ def mono():
     shot('key',1200,1000,164,(90,-140,260),(28,0,0))
 
 
+def staircase():
+    start()
+    part('stair-stand',palette[0],(26,28,-3),(0,0,0))
+    for i in range(1,7):
+        a,b=i*6+9,i*6+22.5
+        if i%2:
+            part('stair-x',palette[i],(a,b,8*i-4.9),(0,90,0),bevel=.22)
+        else:
+            part('stair-y',palette[i],(b,a,8*i-4.9),(-90,0,0),bevel=.22)
+    shot('stairs',1300,1060,161,(210,-230,160),(37,38,19))
+    start()
+    part('stair-x',palette[4],(0,0,0),(0,90,0),bevel=.22)
+    part('stair-y',palette[2],(55,0,0),(90,0,90),bevel=.22)
+    shot('stair-pair',1160,990,151,(95,-150,210),(27,0,0))
+
+
 if __name__ == '__main__':
     import sys
-    if 'mono' in sys.argv:
+    if 'stair' in sys.argv:
+        staircase()
+    elif 'mono' in sys.argv:
         mono()
     elif 'fan' in sys.argv:
         fan()
