@@ -197,9 +197,39 @@ def bands():
     shot('bands-pair',1160,990,187,(151,-190,321),(0,0,0))
 
 
+def selector():
+    start()
+    part('selector-stand',palette[0],(0,0,-7),(0,0,0),bevel=.23)
+    for i in range(4):
+        d=math.radians(i*90)
+        part('selector-plate',palette[i+1],
+             (3*round(math.cos(d)),3*round(math.sin(d)),8*(i+1)-7.825),
+             (0,-90,i*90),bevel=.17)
+    shot('selector',1340,1050,239,(145,-207,160),(0,0,9))
+
+    def underside(stem,intervals):
+        start()
+        p=part(stem+'-plate','bae3d9',(0,0,0),(0,90,90),bevel=.12)
+        # Tint the actual roofs of the channels in this illustration.
+        for color in ('116a7a','de6330','675595','9e413d')[:len(intervals)]:
+            p.data.materials.append(material(color))
+        for f in p.data.polygons:
+            if abs(f.center.x-4.075)<.005 and f.normal.x<-.99:
+                for i,(lo,hi) in enumerate(intervals,1):
+                    if lo-1.6<=-f.center.y<=hi+1.6:
+                        f.material_index=i
+
+    underside('selector',[(-30,-21),(-16.5,-1.5),(3,30)])
+    shot('selector-tracks',1450,820,171,(0,-58,430),(0,0,0))
+    underside('selector-4',[(-52,-43.75),(-40.25,-26.5),(-23,1.75),(5.25,52)])
+    shot('selector-four',1540,877,265,(0,-79,465),(0,0,0))
+
+
 if __name__ == '__main__':
     import sys
-    if 'bands' in sys.argv:
+    if 'selector' in sys.argv:
+        selector()
+    elif 'bands' in sys.argv:
         bands()
     elif 'stride' in sys.argv:
         stride()

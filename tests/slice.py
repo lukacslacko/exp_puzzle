@@ -32,7 +32,8 @@ def check(src):
     target=out/src.stem
     target.mkdir(exist_ok=True)
     arrange='1'
-    if src.name in ('scale-4-stand.stl','bands-stand.stl','bands-plate.stl'):
+    if src.name in ('scale-4-stand.stl','bands-stand.stl','bands-plate.stl',
+                     'selector-4-stand.stl','selector-4-plate.stl'):
         # Centre large parts explicitly on the A1. Check both axes
         # of the stands and the long axis of the upright plate.
         import trimesh
@@ -59,7 +60,7 @@ def check(src):
         import re
         assert item['triangle_count']==triangle_count
         lines=(target/'plate_1.gcode').read_text().splitlines()
-        for axis in ('Y' if src.name=='bands-plate.stl' else 'XY'):
+        for axis in ('Y' if src.name.endswith('-plate.stl') else 'XY'):
             coord=[float(m[1]) for line in lines if line.startswith('G1 X')
                    and ' Y' in line and ' E' in line
                    and (m:=re.search(axis+r'(-?[0-9.]+)',line))]
