@@ -158,6 +158,7 @@ python -m puzzle.packs
 python tests/check_files.py
 python tests/play.py
 python tests/cross_play.py
+python tests/single_slide.py
 python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```

@@ -222,6 +222,7 @@ function setupReader(){
     $('read-open').setAttribute('aria-pressed',opening);
     $('read-close').setAttribute('aria-pressed',!opening);
     $('undo-slide').disabled=!history.length;
+    $('input-error').textContent='';
     $('position').value=encode();
     $('reader-m').value=m;
     $('input-error').textContent='';

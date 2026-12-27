@@ -146,6 +146,32 @@ Consequently each traversal of plate k costs m moves of that plate and m−1 dis
 
 The [short variant](SHORT.md) shares the same rails, pins, pitch and outer limits. The odd gates now request −a+3 rather than −a. A sample in such a gate gives |uᵢ+a−3| ≤ Bᵢ. Thus the low condition is now uᵢ ≤ −a+3+Bᵢ. The checker also verifies Bᵢ < a−3. The two projected positions compared within a single gate still differ along the second axis by at most 2εᵢ. For i+1 below the top, the reach comparison becomes Kᵢ+Bᵢ₊₁ < 3, since that plate can turn around 3 mm closer to station 1. For the top keep 6. This certifies the same minimum counts for two to four plates with the short grooves. The assertion about exactly two choices at a turn concerns exact fits.
 
+## Which plates can actually slide from a centred stop?
+
+Here is a local result with **no stack height limit** for either groove. Start at any legal exact tick configuration, including the half tick of the short return. The parts have the designed play, but start centred and unrotated. Hold the stand and every other plate fixed. Measure the chosen plate's axial motion at its centre reference, 4 mm below its deck.
+
+* A plate that can start an ideal slide can move at least 3 mm in that direction. The nominal centred path does this.
+* A plate blocked in both directions can move its reference **at most 1.15 mm** axially, even if tilted. The two ends can disagree due to yaw. For the original tick over the stand, average its top-edge displacements at the two opposite ends, taking signs along the same physical axis. The magnitude of that mean stays **below 1.28 mm** for a blocked plate.
+
+So from a centred turn, counting slides that reach 1.5 mm gives precisely the ideal choices. For the [short return](SHORT.md) this means exactly the previous and next plates. This test concerns one attempted move with all neighbours held centred. It does not assume a real stack automatically recentres after a sequence of moves.
+
+### One moving guide
+
+Stop the analysis if the magnitude of the axial displacement reaches 1.5 mm. Use the same guide argument above with a stationary parent. Set A = a+1.5 for the moving plate, Aₚ = a, b = 0.04 and T = 0.6. For both spans we can take M = 0.8, S = 6.3 and W = 15.7. Valid upper bounds are
+
+    η = 0.0008,    Y = 0.203,    Z = 0.233,
+    s = 0.026,     t = 0.0276,  γ = 0.006.
+
+These constants strictly improve the assumed bounds, including T. The displacement calculation now has just one term. For the moving plate as the lower one, use X = A+1.6, L = 1.6, J = 1.6 and h = 23. As the upper one, use X = 1.6, L = a+1.6, J = A+1.6 and h = 15, then apply the inverse rotation bound. Either way each coordinate error on the pin section is below **0.68 mm**. The whole section remains inside the deck envelope. The inscribed square has half side at least 1.53 mm.
+
+### A 3 mm grid separates blocked directions
+
+The projection of the pin centre must be within 2−1.53 = 0.47 mm, in maximum coordinate distance, of the exact track. To see this, first take centres within 0.47 of a long run's axial coordinate. The line through the centre parallel to that run has only its own allowed span plus the 2 mm at each end. The two opposite points of the inscribed square along this line give the claimed bound. Elsewhere the square reaches the strip between the runs, forcing the short gate as above. At the last gate the track continues as an open ray.
+
+Consequently the nominal pair coordinates stay within 0.68+0.47 = 1.15 mm of the exact track on **each** adjacent interface. If a direction is blocked, some adjacent track has no segment leaving the starting point in that direction. This follows from the straight guides and the pair constraints. All segment ends are on a 3 mm grid, extending the last gate as a ray. For travel of magnitude d ≤ 1.5 in that direction the maximum-coordinate distance to the track is exactly d. The starting point gives the upper bound and any other line or endpoint is at least 3−d away unless it already contains the starting point. Thus a blocked plate cannot reach the first 1.5 mm event. The 1.15 mm bound holds throughout.
+
+Finally, averaging corresponding top-edge marks at opposite ends cancels the Y term of the rotation. Their local X coordinate has magnitude at most a. The remaining error from the reference is bounded by aη+4(t+η). Even at a = 15 this keeps the mean displacement below 1.28 mm. Run [the local arithmetic check](tests/single_slide.py) with `python tests/single_slide.py`.
+
 ## Reproduce
 
-Run `python tests/cross_play.py` from the repository root. The columns are minima over the interfaces of 3.5 minus the full-section height error, 3−εᵢ−Gᵢ and 6−Kᵢ−Bᵢ₊₁, in mm. They are slacks in separate proof inequalities. They cannot be used as extra printable clearance. The smallest values for six plates and five sections are 0.2916, 0.3526 and 0.3568 mm, rounded. The proof makes no claim about taller stacks with play.
+Run `python tests/cross_play.py` from the repository root. The columns are minima over the interfaces of 3.5 minus the full-section height error, 3−εᵢ−Gᵢ and 6−Kᵢ−Bᵢ₊₁, in mm. They are slacks in separate proof inequalities. They cannot be used as extra printable clearance. The smallest values for six plates and five sections are 0.2916, 0.3526 and 0.3568 mm, rounded. The minimum step count for taller stacks with play remains open. The local result above only tests one plate at a time from a centred stop.

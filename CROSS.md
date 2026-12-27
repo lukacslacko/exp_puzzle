@@ -44,7 +44,7 @@ The recesses are 0.6 mm deep. The nearest socket wall still has at least 1.5 mm 
 |2|0 to 1|Close. Plate 4 is home. Plate 3 asks for a dot on 2. Its first gap needs a dot on 1, already there.|
 |1|3 to 0|Detour. Plate 2 at home leaves the bottom free.|
 
-Even **halfway** through that move of plate 3, plate 1 can still slide. This is a genuine branch, independent of manufacturing play. The three choices occur after steps 12, 13, 26, 27, 33, 34, 40 and 41 of this solution before the first removal.
+Even **halfway** through that move of plate 3, plate 1 can still slide. This is a genuine branch, independent of manufacturing play. With the specified allowances and all other pieces held centred, a blocked plate can shift its centre at most 1.15 mm along its slide. See the [local bound](CROSS-PLAY.md#which-plates-can-actually-slide-from-a-centred-stop). The three choices occur after steps 12, 13, 26, 27, 33, 34, 40 and 41 of this solution before the first removal.
 
 At marked stops before removal, all the large dots on the stripe form a bottom block, possibly empty. Only its highest plate can move within that block. The first plate above it is also free, or the bottom plate if the block is empty. Higher still, an extra move is possible precisely at a nonzero station immediately above a zero. Such a gap on the track requires the plus below. The first gap at station zero itself requires a dot below.
 

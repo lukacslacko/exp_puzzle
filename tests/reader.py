@@ -69,6 +69,7 @@ def check(page,w):
     page.fill('#position','5,0,1,0,1,0,1,0')
     page.click('#read-position button')
     assert len(choices())==5 and choices()[0]=='Plate 5 to 2'
+    assert page.text_content('#input-error')==''
     fit()
     page.locator('#reader').screenshot(path=f'work/branch-{w}.png')
     page.click('#read-example')
