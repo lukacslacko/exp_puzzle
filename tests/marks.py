@@ -59,6 +59,8 @@ def schedules(page,n,m):
     }''',[path,m])
     if (n,m)==(4,3):
         assert multi==[12,13,26,27,33,34,40,41]
+    b=m-1
+    assert len(multi)==b*(b**(n-1)-(n-1)*b+n-2)//(b-1)**2
     return len(path)-1,len(multi)
 
 
@@ -87,6 +89,7 @@ def graph(page,n,m):
       }
       return parts.join('');
     }''',[n,m])
+    assert max((ord(c)-32).bit_count() for c in codes[2::7])==2+(n-1)//2
     for opening,goal in enumerate((0,m)):
         dist = distances(n,m,goal)
         assert len(codes)==7*len(dist)

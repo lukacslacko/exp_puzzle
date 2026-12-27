@@ -21,12 +21,13 @@ function markedDraw(mesh,transform,i){
   if(mesh.ink)view.draw(mesh.ink,transform,[2,3,4].includes(i)?'#0d202b':'#fffce7');
 }
 function example(){
+  showEnds(false);view.reset();$('explode').checked=false;
   $('n').value=4;$('m').value=3;$('direction').value=1;
   init();go(12);
   $('motion').scrollIntoView();
 }
 
-// Everything below reads the current plate positions, never a move number.
+// The next move depends only on the current plate positions.
 // A missing suffix contains Infinity, in the same order as the 3D model.
 function placed(p){
   const k=p.findIndex(x=>!Number.isFinite(x));
@@ -99,7 +100,7 @@ function remaining(p,m){
 
 // Orthographic views facing the -Y and +X ends. Two plates sharing a
 // face point opposite ways. Keep the symbols upright when mirroring.
-function endViews(p,m,decision,previous){
+function endViews(p,m,decision,previous,output=$('end-views')){
   const a=3*m,l=a+9,b=l+a+4,width=4*b+18,h=8*p.length+14;
   const xaxis=i=>9+(i%2?3:1)*b;
   const ink=i=>[1,2,3].includes(i)?'#112a32':'#fffce7';
@@ -117,13 +118,13 @@ function endViews(p,m,decision,previous){
     const on=i===decision.i,inkColor=ink(i);
     if(on)svg+=dot(index,y+7.8,4.35,'#0b5355');
     svg+='<text text-anchor="middle" font-size="5.1" font-weight="650" x="'+index+'" y="'+(y+9.6)+'" fill="'+(on?'#fff':'#344f52')+'">'+(i+1)+'</text>';
-    const from=previous&&previous[i],q=p[i];
+    const from=previous?.[i],q=p[i];
     if(!Number.isFinite(q)&&!Number.isFinite(from))continue;
     const toX=Number.isFinite(q)?center(q):ref+flip*(2*l+a+10);
     const oldX=from===undefined?toX:Number.isFinite(from)?center(from):ref+flip*(2*l+a+10);
     // Limit the exit to this column. Do not let a departing plate cross
     // over the alternate face in the second view.
-    const clip='clip'+i;
+    const clip=output.id+'-clip'+i;
     svg+='<clipPath id="'+clip+'">'+rect(ref-b,y,2*b,15.55,'white')+'</clipPath><g clip-path="url(#'+clip+')">';
     svg+='<g transform="translate('+toX+' '+y+')">';
     if(oldX!==toX&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -151,10 +152,54 @@ function endViews(p,m,decision,previous){
     const x=xaxis(side);
     svg+='<path d="M'+x+' -1V'+(h-(side?14:6))+'" stroke="#172e32" stroke-width=".6" stroke-dasharray=".8 1.3" opacity=".65"/>';
   }
-  $('end-views').innerHTML=svg+'</svg>';
+  output.innerHTML=svg+'</svg>';
 }
 
+let forkStops=[];
+function movable(p,m){
+  return [...new Set(availableSlides(p,m,true).map(move=>move.i))];
+}
+function findForks(){
+  forkStops=[];
+  for(let t=0;t<steps.length;t++){
+    const p=state(t).p;
+    if(!p.every(Number.isFinite))break;
+    if(movable(p,m).length===3)forkStops.push(t);
+  }
+  $('next-fork').hidden=!forkStops.length;
+  $('next-fork').title='Jump between the '+forkStops.length.toLocaleString('en-US')+' stops with three movable plates';
+}
+function showEnds(enabled){
+  $('end-live').hidden=!enabled;
+  $('model').hidden=enabled;
+  $('end-view').textContent=enabled?'3D view':'End views';
+  $('end-view').setAttribute('aria-pressed',enabled);
+  $('spread-tools').hidden=enabled;
+  $('end-key').hidden=!enabled;
+}
+function markPlayback(p,index,backwards){
+  const current=backwards?Math.ceil(at):index;
+  const q=state(current).p;
+  if(!$('end-live').hidden)
+    endViews(p,m,readMarks(q,m,!backwards),null,$('end-live'));
+  const alternate=$('other-slides');
+  let msg='';
+  if(at===index&&q.every(Number.isFinite)){
+    if(!index)msg='Only plate 1 can start.';
+    else{
+      const undo=state(index+Number(backwards)).i;
+      const extra=movable(q,m).find(i=>i!==state(index).i&&i!==state(index+1).i);
+      msg='Plate '+(undo+1)+' goes back.'+(extra===undefined?'':' Plate '+(extra+1)+' is a detour.');
+    }
+  }
+  alternate.textContent=msg;
+}
 function setupReader(){
+  $('end-view').onclick=()=>{showEnds($('end-live').hidden);render();};
+  $('next-fork').onclick=()=>{
+    const order=direction()>0?forkStops:forkStops.slice().reverse();
+    go(order.find(t=>direction()*(t-at)>0)??order[0]);
+  };
   let p,m,opening,history;
   const encode=()=>p.map(x=>isFinite(x)?x:'-').join('');
   const mark=x=>x===0?'＋':x===m?'●':x;

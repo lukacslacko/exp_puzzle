@@ -32,3 +32,16 @@
 #left-counts b:first-child{margin-left:.45rem}
 #reader{scroll-margin-top:1rem}
 #slides button:not(.primary):hover{color:var(--ink);background:#d2e3dc}
+
+#end-live{position:absolute;inset:3%;display:flex;align-items:center;justify-content:center}
+#end-live svg{width:100%;max-height:100%;display:block}
+#model[hidden],#end-live[hidden],#next-fork[hidden]{display:none}
+#other-slides{min-height:1.55em;font-variant-numeric:tabular-nums}
+#end-view{min-width:97px}
+#motion .read-tools{gap:7px}
+#motion .read-tools button{padding:6px 9px;font-size:13px}
+@media(max-width:400px){
+  #motion .tools{padding:0 9px 10px;gap:5px;font-size:13px}
+  #motion .tools button{min-width:0;padding:6px 8px}
+  #motion .read-tools button{font-size:12px;padding:5px 7px}
+}

@@ -97,7 +97,8 @@ function render(){
   const same=selectable&&band.span===195;
   const expanded=$('explode').checked, pitch=expanded?30:fan?8.4:same?9:8;
   const height=n*pitch;
-  if(models){
+  if(marked)markPlayback(p,index,backwards);
+  if(models&&(!marked||$('end-live').hidden)){
     const width=stair?161+4*n:fan?178:mono?155:2.98*w;
     const focus=stair?[25+2*n,25+2*n,height*.5-4]:[same?6:0,0,height*.5-5];
     view.begin([width,Math.max(width*.85,height+(fan?115:mono||stair?106:2.05*w))],focus);
@@ -169,6 +170,7 @@ async function init(){
   if(multi){band=selectBand();n=+$('n').value;m=+$('m').value;}
   const name=multi?band.name:scaled?'scale-'+(n-1):m===3?'cross':'five',w=multi?band.span/2:6*m+(scaled?19.5:22.5),l=multi?band.length:3*m+(scaled?6:9);
   steps=graded?bandSchedule(n):(scaled||selectable)?indexedSchedule(n,m):schedule(n,m);
+  if(marked)findForks();
   if(scaled)showSize(n-1,steps);
   if(multi)showBand();
   if(steps.length!==(graded?Number(bandCount(n-1).total):count(n,m))+1)throw Error('schedule mismatch');
@@ -232,7 +234,7 @@ $('export').onclick=()=>{
   link.download=[multi?band.name:document.body.dataset.puzzle||'cross',n,m,direction()===1?'out':'in'].join('-')+'.csv';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
-$('reset').onclick=()=>{view.reset();$('explode').checked=false;render();};
+$('reset').onclick=()=>{if(marked)showEnds(false);view.reset();$('explode').checked=false;render();};
 $('explode').onchange=render;
 $('n').onchange=$('m').onchange=init;
 if(selectable)$('span').onchange=init;
@@ -243,6 +245,7 @@ if(marked){
   if([3,5].includes(+url.get('m')))$('m').value=+url.get('m');
   if(/^[2-8]$/.test(url.get('n')))$('n').value=url.get('n');
   setupReader();
+  if(url.get('view')==='ends')showEnds(true);
   $('example').onclick=example;
   init();
   if(/^\d+$/.test(url.get('step')))go(Math.min(steps.length-1,+url.get('step')));

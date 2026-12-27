@@ -34,8 +34,8 @@
 <p>Drag to rotate. The tall pluses line up over the stand when solved. The small diagrams show the hidden pins. <a href="#marks">Read the next move from the marks ↓</a></p>
 <div class="playground">
 <div class="viewer">
-<div class="stage"><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
-<div class="row tools small"><span>Drag to rotate</span><label><input id="explode" type="checkbox"> Spread layers</label><button id="reset">Reset view</button></div>
+<div class="stage"><div id="end-live" hidden></div><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
+<div class="row tools small"><button id="end-view" aria-controls="end-live" aria-pressed="false">End views</button><label id="spread-tools"><input id="explode" type="checkbox"> Spread layers</label><span id="end-key" hidden>Rings mark the gaps to read</span><button id="reset">Reset view</button></div>
 </div>
 <div class="panel">
 <div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><label>Sections <select id="m"><option>3</option><option>5</option></select></label></div>
@@ -48,9 +48,10 @@
 <button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="End" aria-label="End">→|</button>
 <select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
 <div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="other-slides" class="small"></div>
 <div id="tracks"></div>
-<div class="row read-tools"><button id="reverse-here">Reverse here</button><button id="read-current">Read these marks ↓</button></div>
-<div class="small">Plate 1 sits on the stand. Each step moves a single plate. Choose Assemble to start with the pieces apart.</div>
+<div class="row read-tools"><button id="reverse-here">Reverse here</button><button id="next-fork">Next 3-way stop</button><button id="read-current">Read marks ↓</button></div>
+<div class="small">Plate 1 sits on the stand. Choose Assemble to start apart. Reverse here keeps the current position.</div>
 </div></div>
 <noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
 </section>
@@ -65,7 +66,7 @@
 <li>If it matches, cross one gap. Otherwise make the requested symbol your new target one plate down. Repeat. The bottom plate slides straight to its target.</li>
 </ol>
 <p class="small">Start again at the top after each slide. To build from loose parts, <a href="#print">insert the plates first</a>.</p>
-<p><strong>After step 12, three plates can move.</strong> Plate 3 advances, plate 2 reverses the last step and plate 1 takes a detour.</p>
+<p><strong>After step 12, three plates can move.</strong> Plate 3 advances, plate 2 reverses the last step and plate 1 takes a detour. <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CROSS.md#how-often-does-a-third-choice-appear">How often does this happen?</a></p>
 <div class="actions"><button id="example">Show step 12 in 3D ↑</button><button id="read-example">Try step 12</button></div>
 </div>
 <div class="end-card" id="reader">

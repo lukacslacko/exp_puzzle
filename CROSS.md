@@ -50,6 +50,30 @@ At marked stops before removal, all the large dots on the stripe form a bottom b
 
 There is at most one such extra choice along the displayed shortest route. Each recursive return starts with all dots, moves through the interior ticks of its highest plate and ends with just that plate at zero. Its smaller recursive returns take place while the highest plate is at an interior tick. Inductively the order from the bottom is a block of dots, at most one zero, a block of interior ticks, then any untouched plates at home. Away from the route, more branches are possible. For example **3, 0, 1, 0, 1** allows a move of plate 1, 2, 3 or 5.
 
+## How often does a third choice appear?
+
+Use **Next 3-way stop** in the [player](https://lukacslacko.github.io/exp_puzzle/#motion). [End views](https://lukacslacko.github.io/exp_puzzle/?step=12&view=ends#motion) shows the two faces straight on. This table counts the stops before the first removal in the displayed shortest solution, including both ends of a gate if both allow a detour.
+
+|Moving plates|3 sections|5 sections|
+|---:|---:|---:|
+|2|0|0|
+|3|2|4|
+|4|8|24|
+|5|22|108|
+|6|52|448|
+|7|114|1,812|
+|8|240|7,272|
+
+Put b = m−1. Let C(k) count three-way stops on a return of plate k from all dots to its plus, ending with all lower plates at dots. There are none with two plates. For k ≥ 3 the plate makes b pauses on its interior ticks, each lasting an entire return or reverse return of k−1. Each pause inherits C(k−1) three-way stops. There is one more at the end of that smaller traversal where plate k−1 is at its plus. This frees k, k−1 and k−2. The other end has only dots below k. Thus C(k) = b(C(k−1)+1).
+
+The initial route builds up the all-dot prefix one plate at a time. The joins have no third option. Summing the C(k) gives
+
+    b (b^(n−1) − (n−1)b + n−2) / (b−1)².
+
+For three sections this is **2^n − 2n**. As n grows, the proportion of stops with a third choice tends to one quarter. For five sections it tends to one eighth.
+
+On a detour, the maximum number of movable plates at a tick position with all n plates engaged is **2 + floor((n−1)/2)** for n ≥ 2. Once the initial dots and the first plate above them are accounted for, each extra option consumes a disjoint pair of a zero followed by an interior tick. With no initial dots there is just one always-free bottom plate and at most floor(n/2) such pairs. To attain the bound use one dot followed by 0, 1, 0, 1, … . These positions can be reached by setting the upper ticks first, since every stationary upper tick short of a dot leaves the prefix free.
+
 ## Why the symbols suffice
 
 Number a gap by the smaller of its two station numbers. The next gap always reads the lower plate's required end, a dot for even gaps and a plus for odd gaps. Both travel directions through that gap have the same requirement. At a tick short of the dot the upper plate permits the entire stroke below. Thus any missing prerequisite can be met by working down the stack, and every requested move is legal once the first matching end is found. The rule uses only current positions, even after a detour.
