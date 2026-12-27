@@ -23,10 +23,10 @@ Offline Bambu Studio 02.09.01.70 on macOS, using the Bambu Lab A1 0.4 mm nozzle 
 
 |Design|Part|Quantity for n moving parts|PLA|Estimated time|
 |---|---|---|---:|---:|
-|[Crossed plates](CROSS.md)|cross-stand|1|23.2 g|37 min|
-||cross-plate|n|16.6 g|48 min|
-|[Five sections](CROSS.md)|five-stand|1|37.7 g|53 min|
-||five-plate|n|26.8 g|73 min|
+|[Crossed plates](CROSS.md)|cross-stand|1|23.1 g|38 min|
+||cross-plate|n|16.6 g|50 min|
+|[Five sections](CROSS.md)|five-stand|1|37.7 g|54 min|
+||five-plate|n|26.9 g|76 min|
 |[Two-centre fan](FAN.md)|fan-stand|1|16.9 g|31 min|
 ||fan-blade|n|21.1 g|50 min|
 |[Offset stack](MONO.md)|mono|n+1|24.8 g|67 min|

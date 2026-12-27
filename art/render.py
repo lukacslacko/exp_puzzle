@@ -76,16 +76,30 @@ def shot(name, w,h, size, eye, focus):
 
 palette=['163943','137984','21b4aa','f9c047','ff703d','d73c38','71366e']
 
+def ink(obj, base=False, dark=False):
+    # The contrasting paint is on the actual floors of the engravings.
+    obj.data.materials.append(material('182e38' if dark else 'fff8db'))
+    for face in obj.data.polygons:
+        if any(abs(abs(face.center[i])-39.9)<.001 and abs(face.normal[i])>.99
+               for i in ([0,1] if base else [1])):
+            face.material_index=1
+
+
 def cross():
+    def stack(stations):
+        start()
+        ink(part('cross-stand',palette[0],(0,0,-7),(0,0,0),bevel=.15),base=True)
+        for i,q in enumerate(stations):
+            d = math.radians(i*90)
+            pos = ((6*q-9)*round(math.cos(d)),(6*q-9)*round(math.sin(d)),8*(i+1)-7.25)
+            ink(part('cross-plate',palette[i+1],pos,(0,-90,i*90),bevel=.14),dark=i in (1,2,3))
+    stack([0]*5)
+    shot('cross',1300,1060,144,(176,-230,105),(0,0,11))
+    stack([3,0,1,0])
+    shot('cross-choice',1300,990,147,(149,-230,61),(0,0,7))
     start()
-    part('cross-stand',palette[0],(0,0,-7),(0,0,0))
-    for i in range(5):
-        d = math.radians(i*90)
-        part('cross-plate',palette[i+1],(-9*round(math.cos(d)),-9*round(math.sin(d)),8*(i+1)-7.25),(0,-90,i*90))
-    shot('cross',1300,1060,147,(160,-233,144),(0,0,12))
-    start()
-    part('cross-plate',palette[3],(-23,-10,0),(0,90,0))
-    part('cross-plate',palette[2],(23,10,9),(0,-90,0))
+    ink(part('cross-plate',palette[3],(-23,-10,0),(0,90,0),bevel=.14),dark=True)
+    ink(part('cross-plate',palette[2],(23,10,9),(0,-90,0),bevel=.14),dark=True)
     shot('pair',1280,950,142,(120,-160,224),(0,0,5))
 
 

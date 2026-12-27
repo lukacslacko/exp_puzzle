@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const marked=!!$('marks');
 const fan=document.body.dataset.puzzle==='fan';
 const mono=document.body.dataset.puzzle==='mono';
 const scaled=document.body.dataset.puzzle==='scale';
@@ -100,7 +101,8 @@ function render(){
     const width=stair?161+4*n:fan?178:mono?155:2.98*w;
     const focus=stair?[25+2*n,25+2*n,height*.5-4]:[same?6:0,0,height*.5-5];
     view.begin([width,Math.max(width*.85,height+(fan?115:mono||stair?106:2.05*w))],focus);
-    view.draw(models[0],v=>v,colors[0]);
+    if(marked)markedDraw(models[0],v=>v,0);
+    else view.draw(models[0],v=>v,colors[0]);
     p.forEach((v,i)=>{
       if(!Number.isFinite(v))return;
       if(stair){
@@ -116,7 +118,9 @@ function render(){
       }
       const axis=(i+Number(mono||same))%4,cos=[1,0,-1,0][axis],sin=[0,1,0,-1][axis];
       const offset=multi?bandOffset(i,v):6*v-a;
-      view.draw(models[1],([x,y,z])=>[(x+offset)*cos-y*sin,(x+offset)*sin+y*cos,z+pitch*(i+1)],colors[i+1]);
+      const world=([x,y,z])=>[(x+offset)*cos-y*sin,(x+offset)*sin+y*cos,z+pitch*(i+1)];
+      if(marked)markedDraw(models[1],world,i+1);
+      else view.draw(models[1],world,colors[i+1]);
     });
     view.end();
   }
@@ -195,7 +199,10 @@ async function init(){
       stl('files/fan-blade.stl',([x,y,z])=>[x+3.09022845,54.44722215-y,-z])]):await Promise.all([
       stl('files/'+name+'-stand.stl',([x,y,z])=>[x-w,y-w,z-14]),
       stl('files/'+name+'-plate.stl',([x,y,z])=>[l-z,y-w,x-19])]);
-    if(rev===version){models=files;render();}
+    if(rev===version){
+      models=marked?files.map((mesh,i)=>inkEnds(mesh,w,i===0)):files;
+      render();
+    }
   }catch(e){$('action').textContent='Unable to load STL files. Open via HTTP to view the 3D model.';console.error(e);}
 }
 $('direction').onchange=$('first').onclick=()=>go(pointOnPath(0));
@@ -230,7 +237,14 @@ $('n').onchange=$('m').onchange=init;
 if(selectable)$('span').onchange=init;
 if(scaled||multi)growth();
 else $('counts').innerHTML=Array.from({length:7},(_,i)=>'<tr><td>'+(i+2)+'</td>'+(fan||mono||stair?[3]:[3,5]).map(a=>'<td>'+count(i+2,a).toLocaleString('en-US')+'</td>').join('')+'</tr>').join('');
-init();
+if(marked){
+  const url=new URLSearchParams(location.search);
+  if([3,5].includes(+url.get('m')))$('m').value=+url.get('m');
+  if(/^[2-8]$/.test(url.get('n')))$('n').value=url.get('n');
+  $('example').onclick=example;
+  init();
+  if(/^\d+$/.test(url.get('step')))go(Math.min(steps.length-1,+url.get('step')));
+}else init();
 if($('five-link')){
   $('five-link').onclick=()=>{$('m').value=5;$('n').value=5;init();};
   document.querySelector('#designs tbody a').onclick=()=>{$('m').value=3;$('n').value=5;init();};

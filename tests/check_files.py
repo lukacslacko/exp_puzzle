@@ -50,7 +50,7 @@ def links():
 def check(name,stems):
     m=5 if name=='five' else 3
     count=mono.count if name=='mono' else lambda n:moves.count(n,m)
-    row=next(x for x in Path('README.md').read_text().splitlines() if name+'.zip' in x)
+    row=next(x for x in Path('README.md').read_text().splitlines() if x.startswith('|') and name+'.zip' in x)
     assert [int(s.replace(',','')) for s in row.split('|')[3:6]]==[count(n) for n in (3,5,8)]
     folder=Path('docs/files')
     with ZipFile(folder/(name+'.zip')) as z:
@@ -58,6 +58,9 @@ def check(name,stems):
             return z.read(name+'/'+s)
         assert not z.testzip()
         assert get('LICENSE')==Path('LICENSE').read_bytes()
+        if name in ('cross','five'):
+            from puzzle.labels import pdf,sheet
+            assert get('end-marks.pdf')==(folder/'end-marks.pdf').read_bytes()==pdf(sheet())
         for stem in stems:
             assert get(stem+'.stl')==(folder/(stem+'.stl')).read_bytes()
         for n in range(2,6):

@@ -17,9 +17,44 @@ Number the plates from the bottom. Each points in its **exit direction**, from t
 
 1. Insert the first plate mouth first. Leave its centre 9 mm toward the exit from the centre of the base (15 mm in the five-section version).
 2. Insert the next plate from its own exit side, leading with the open mouth. Feed the lower pin into that mouth. Stop with the new plate at the same positive offset on its own axis. Repeat to build the stack.
-3. Reverse the move list from the first exit to return every plate to the negative offset. This is the fully assembled puzzle. For disassembly follow the list forwards. Never force a blocked slide.
+3. Use the closing rule below to return every plate to the negative offset. This is the fully assembled puzzle. For disassembly follow the list forwards. Never force a blocked slide.
 
 The empty stand has two possible initial directions related by a half turn. The physical guideways have play which may accumulate in tall stacks. Start with two plates, then three.
+
+## How to read the ends
+
+Every end has the same two **large** marks. The tall **+** is home, station 0. The large **●** is the far end, station m. Count the ticks from the plus toward the dot. The stand stripe is your reference. Read two adjacent faces of the stack, since each side shows alternate plates. At home all the long stripes through the pluses line up vertically over the stand.
+
+* **To open**, aim the top plate for its large dot and continue out.
+* **To close**, skip any plates already home at the top. Aim the first remaining plate for its tall plus.
+* Read the **small symbol in the next gap** toward that target. If the plate immediately below already has that large mark on its own stand stripe, cross one gap. Otherwise use the requested mark as your new target one plate down. Repeat until a match or the bottom. The bottom slides straight to its target.
+* Start again from the top after every move. A mirror image follows the same rule. Think of bringing the next tick to the stripe. The end face moves the opposite way from your eye as you read along it.
+
+For loose pieces follow the insertion instructions above. Continue the last insertion from the dot directly to the adjacent tick to save a step. If the stack is already partway through a slide, read the small symbol in the gap straddling the stripe.
+
+The recesses are 0.6 mm deep. The nearest socket wall still has at least 1.5 mm of material behind a recess in the supplied print. For contrast you can fill them with paint and wipe the surrounding surface. Keep paint out of the sliding joints. On earlier flat-ended copies use [the A4 labels](docs/files/end-marks.pdf) at 100% scale. The tick pitch is 6 mm. Check the 50 mm reference line first.
+
+## Are only two plates free?
+
+**No.** At [step 12 of the four-plate solution](https://lukacslacko.github.io/exp_puzzle/?n=4&m=3&step=12#motion), the stations from the bottom are **3, 0, 1, 0**. Three different plates can start a slide in exact geometry.
+
+|Plate|Legal slide|Effect|
+|---|---|---|
+|3|1 to 2|Open. Plate 4 asks for a dot on 3. The next gap on 3 asks for a plus on 2, which is already there.|
+|2|0 to 1|Close. Plate 4 is home. Plate 3 asks for a dot on 2. Its first gap needs a dot on 1, already there.|
+|1|3 to 0|Detour. Plate 2 at home leaves the bottom free.|
+
+Even **halfway** through that move of plate 3, plate 1 can still slide. This is a genuine branch, independent of manufacturing play. The three choices occur after steps 12, 13, 26, 27, 33, 34, 40 and 41 of this solution before the first removal.
+
+At marked stops before removal, all the large dots on the stripe form a bottom block, possibly empty. Only its highest plate can move within that block. The first plate above it is also free, or the bottom plate if the block is empty. Higher still, an extra move is possible precisely at a nonzero station immediately above a zero. Such a gap on the track requires the plus below. The first gap at station zero itself requires a dot below.
+
+There is at most one such extra choice along the displayed shortest route. Each recursive return starts with all dots, moves through the interior ticks of its highest plate and ends with just that plate at zero. Its smaller recursive returns take place while the highest plate is at an interior tick. Inductively the order from the bottom is a block of dots, at most one zero, a block of interior ticks, then any untouched plates at home. Away from the route, more branches are possible. For example **3, 0, 1, 0, 1** allows a move of plate 1, 2, 3 or 5.
+
+## Why the symbols suffice
+
+Number a gap by the smaller of its two station numbers. The next gap always reads the lower plate's required end, a dot for even gaps and a plus for odd gaps. Both travel directions through that gap have the same requirement. At a tick short of the dot the upper plate permits the entire stroke below. Thus any missing prerequisite can be met by working down the stack, and every requested move is legal once the first matching end is found. The rule uses only current positions, even after a detour.
+
+For a shortest route from any legal tick position, consider the highest plate still needed. It must cross its remaining gaps in order. It can wait at its current tick while we set up the first one. A detour of this plate cannot give the prefix more freedom. If the first gap needs the dot below, the entire prefix must reach its dots. If it needs the plus below, reaching that plus from elsewhere also forces dots on every deeper plate at arrival. If that plus was already there, we can cross right away. Any preparations deeper down can instead be made at the next tick with the same freedom. The last gap going home or out always needs dots, since m is odd. This proves the recursive choice by induction on the number of plates. A bottom stroke needs only one move. An exit continues through the last tick. At home, leaving a top plate in place imposes no restriction on the next one.
 
 ## Why nothing can sneak out
 
@@ -53,6 +88,7 @@ From the repository root, using Python 3.11 in a virtual environment:
     python -m puzzle.moves
     python -m puzzle.cross
     python -m puzzle.check
+    python -m puzzle.labels
     python -c "from puzzle.moves import solution; print([(i+1, t) for i,t in solution(3)])"
 
 Station 0 is home. Each unit is 6 mm toward the exit. The test in puzzle.check uses numerical boolean intersections with the prisms swept by forward-facing triangles. It also checks blocked attempts and ideal fits. The breadth-first search in puzzle.moves is an independent check on the recurrence for small instances.

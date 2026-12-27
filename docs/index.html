@@ -13,7 +13,7 @@
 <h1>Crossed plates</h1>
 <p>Five identical plates on one stand take <b>113 steps</b> to separate. Add one more plate and the shortest solution grows to <b>239</b>.</p>
 <div class="actions"><a class="button primary" href="#motion">View the solution ↓</a><a href="#designs">All print packs ↓</a></div></div>
-<img src="img/cross.png" width="1300" height="1060" alt="Five interlocked plates in teal, gold and red stacked at right angles on a dark stand.">
+<img src="img/cross.png" width="1300" height="1060" alt="Five interlocked plates. The long stripes through the plus signs line up over the stand on both visible sides.">
 </section>
 <section id="designs">
 <div class="kicker">Print packs</div>
@@ -30,8 +30,8 @@
 </section>
 <section id="motion">
 <div class="kicker">01 &nbsp; / &nbsp; Interactive model</div>
-<h2>Follow the hidden pins</h2>
-<p>Drag to rotate. Each small diagram shows a lower pin in the groove just above it. Watch how often the first pin crosses its track before the last pin moves.</p>
+<h2>Follow the end marks</h2>
+<p>Drag to rotate. The tall pluses line up over the stand when solved. The small diagrams show the hidden pins. <a href="#marks">Read the next move from the marks ↓</a></p>
 <div class="playground">
 <div class="viewer">
 <div class="stage"><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
@@ -53,15 +53,33 @@
 </div></div>
 <noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
 </section>
+<section id="marks" class="split">
+<div>
+<div class="kicker">End marks</div>
+<h2>Which plate moves next?</h2>
+<p>Read each tick over the stripe on the stand. Look at two neighbouring sides to see all the plates.</p>
+<ol>
+<li>To <b>open</b>, aim the top plate for its large dot and then out. To <b>close</b>, aim the highest plate still away from home for its tall plus.</li>
+<li>Look at the <b>small symbol in the next gap</b> toward that target. The plate immediately below must have that large symbol centred.</li>
+<li>If it matches, cross one gap. Otherwise make the requested symbol your new target one plate down. Repeat. The bottom plate slides straight to its target.</li>
+</ol>
+<p class="small">Start again at the top after each slide. To build from loose parts, <a href="#print">insert the plates first</a>.</p>
+</div>
+<figure><img loading="lazy" src="img/cross-choice.png" width="1300" height="990" alt="Four plates at stations 3, 0, 1 and 0. The small plus ahead of plate 3 matches the large plus centred on plate 2.">
+<figcaption><strong>After step 12, three plates can move.</strong> To open, slide plate 3 one tick. To close, return plate 2 to tick 1. Moving plate 1 is a detour in either direction.</figcaption>
+<p><button id="example">Show step 12 in 3D ↑</button></p></figure>
+</section>
 <section class="split" id="print"><div>
 <div class="kicker">02 &nbsp; / &nbsp; Print files</div>
 <h2>One plate, two jobs</h2>
 <p>The feet ride in the rails two layers down. The groove underneath reads the pin one layer down. Turn each copy a quarter turn counterclockwise as you build upward.</p>
+<p>Insert each plate open end first, with the pin up. Centre its large dot over the stand stripe. Continue one tick past the dot on the last plate, then follow the <a href="#marks">closing rule</a>.</p>
 <table><thead><tr><th>Sections</th><th>Print once</th><th>Print at least two</th></tr></thead><tbody>
 <tr><td>3</td><td><a href="files/cross-stand.stl" download>Stand STL</a></td><td><a href="files/cross-plate.stl" download>Plate STL</a></td></tr>
 <tr><td>5</td><td><a href="files/five-stand.stl" download>Stand STL</a></td><td><a href="files/five-plate.stl" download>Plate STL</a></td></tr>
 </tbody></table>
-<p><a href="files/fit.zip" download>Test the rails first ↓</a></p>
+<p class="actions"><a href="files/fit.zip" download>Rail test ↓ ZIP</a><a href="files/end-marks.pdf">Labels for plain plates ↓ PDF</a></p>
+<p class="small">Both sizes have 0.6 mm recesses. The illustrations show contrasting paint in them. For older prints, use the labels at 100% scale.</p>
 <p class="small">Two 16 mm samples use about 3 g of PLA in the slicer estimate. They fit both crossed designs. The full plates and stands must come from the same row.</p>
 <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/CROSS.md">Printing, fit and assembly guide ↗</a>
 </div><figure><img loading="lazy" src="img/pair.png" width="1280" height="950" alt="Underside with a zigzag slot beside the top of an identical plate with a raised square pin."><figcaption>Two views of the same piece. The slot opens at one end.</figcaption></figure></section>
@@ -122,4 +140,4 @@
 <div><div class="formula">½ → ¼ → ¹⁄₁₆ → ¹⁄₂₅₆</div><p>After five squarings the allowance is <strong>1 in 4,294,967,296</strong>. This is a result about ideal rigid solids. Ordinary printing tolerances would overwhelm the effect.</p></div>
 </section>
 </main><footer><span>Original files under the <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/LICENSE">MIT license</a></span><a href="https://github.com/lukacslacko/exp_puzzle">Source and checks ↗</a></footer>
-<script src="viewer.js"></script><script src="motion.js"></script></body></html>
+<script src="viewer.js"></script><script src="marks.js"></script><script src="motion.js"></script></body></html>

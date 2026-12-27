@@ -54,6 +54,10 @@ Experimental clearances. All parts have been sliced offline but not print tested
 View the solution at https://lukacslacko.github.io/exp_puzzle/{page}.html#motion
 Print settings at https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.md
 '''
+    if name in ('cross','five'):
+        intro += '\nSee CROSS.md for the plus and dot rule. Use end-marks.pdf only for older plain plates.\n'
+        if name=='five':
+            intro=intro.replace('index.html#motion','index.html?m=5#motion')
     with ZipFile(parts/(name+'.zip'),'w') as archive:
         def add(key,content):
             item=ZipInfo(name+'/'+key, (2026,1,1,0,0,0))
@@ -67,6 +71,7 @@ Print settings at https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.m
         root='https://github.com/lukacslacko/exp_puzzle/blob/main/'
         text=re.sub(r'\]\(((?:[A-Z]+\.md|puzzle/|docs/img/)[^)]*)\)',r']('+root+r'\1)',text)
         if name in ('cross','five'):
+            add('end-marks.pdf',(parts/'end-marks.pdf').read_bytes())
             lines=text.splitlines()
             text='\n'.join(x for x in lines if ('five-stand.stl' if name=='cross' else 'cross-stand.stl') not in x)
         add(guide+'.md',text)

@@ -5,7 +5,7 @@ faces. Testing each separately avoids a large union of coplanar faces.
 """
 import numpy as np
 from .solid import arrays, M, checked
-from .cross import Cross
+from .cross import Cross, MarkedCross
 
 
 def check_sweep(mover, delta, fixed, name=''):
@@ -44,4 +44,14 @@ def cross_check(p):
 if __name__ == '__main__':
     for m in (3,5):
         for fit, play in ((0,0),(.20,.40)):
-            cross_check(Cross(m, fit, play))
+            design = MarkedCross(m, fit, play)
+            original = Cross(m, fit, play)
+            for name in ('base','plate'):
+                unmarked = getattr(original, name)
+                engraved = getattr(design, name)
+                assert abs((engraved-unmarked).volume()) < 1e-7
+                assert (unmarked-engraved).volume() > 1
+                # All mechanical contacts lie strictly inside this slab
+                # at each end, even at the socket's widest point.
+                assert 5.5 - design.depth - (3.2 + design.fit) >= 1.49
+            cross_check(design)

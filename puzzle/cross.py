@@ -92,6 +92,53 @@ class Cross:
         write(self.plate, label+'-plate', (0,90,0))
 
 
+class MarkedCross(Cross):
+    """Readable at either end. Only the outermost 0.6 mm of the cheeks changes."""
+    depth = .6
+    face = 15.55
+
+    @cached_property
+    def base(self):
+        stand = super().base
+        w = self.width
+        # The two pairs of sockets lie at different heights.
+        for side in (-1, 1):
+            band = (w-self.depth, w+1) if side == 1 else (-w-1, -w+self.depth)
+            stand -= block((-.8,.8),band,(-15,-7))
+            stand -= block(band,(-.8,.8),(-15,1))
+        return stand
+
+    @cached_property
+    def end_marks(self):
+        # Coordinates in the end face. X grows toward the solid end.
+        # Height t is measured DOWN from the deck. Cutting the two
+        # faces from a common drawing mirrors the reading automatically.
+        from manifold3d import CrossSection as CS
+        a, h = self.a, self.face
+        def rect(x, width, top, bottom):
+            return CS.square((width,bottom-top)).translate((x-width/2,top))
+        def dot(x, t, radius):
+            return CS.circle(radius,24).translate((x,t))
+
+        marks = rect(a,1.6,-1,h+1) + rect(a,5.4,3.5,5.1)
+        marks += dot(-a,4.3,2.5)
+        for j in range(1,self.m+1):
+            x = a-6*j
+            marks += rect(x,1.1,-1,3.5) + rect(x,1.1,h-3.2,h+1)
+            # Gate j-1 reads the pin immediately below.
+            if j%2:
+                marks += dot(x+3,9.55,1.8)
+            else:
+                marks += rect(x+3,3.9,8.95,10.15) + rect(x+3,1.2,7.6,11.5)
+        return marks
+
+    @cached_property
+    def plate(self):
+        w = self.width
+        cutter = self.end_marks.extrude(self.depth+1).rotate((-90,0,0)).translate((0,w-self.depth,0))
+        return super().plate - cutter - cutter.mirror((0,1,0))
+
+
 if __name__ == '__main__':
-    Cross().export('cross')
-    Cross(5).export('five')
+    MarkedCross().export('cross')
+    MarkedCross(5).export('five')

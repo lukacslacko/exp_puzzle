@@ -4,6 +4,14 @@
 
 How many steps does it take to separate a stack of rigid pieces? Count one continuous motion of a single piece as one step, however often it turns or changes direction. Play the path backwards to assemble. Each printable design has one local degree of freedom in its ideal assembled pose. The proofs concern exact fits. The STLs add clearance.
 
+## Reading the crossed plates
+
+The tall pluses align over the stand when assembled. Aim the top plate for its large dot to open, or the highest plate away from home for its plus to close. The small symbol in the next gap shows which mark to line up one plate below. [Read the rule](CROSS.md#how-to-read-the-ends) or [try a three-way choice at step 12](https://lukacslacko.github.io/exp_puzzle/?n=4&m=3&step=12#motion).
+
+[![Four plates at the first three-way choice. The small plus on plate 3 agrees with the plus on plate 2.](docs/img/cross-choice.png)](https://lukacslacko.github.io/exp_puzzle/#marks)
+
+[Three sections](https://lukacslacko.github.io/exp_puzzle/files/cross.zip) · [Five sections](https://lukacslacko.github.io/exp_puzzle/files/five.zip) · [Labels for unmarked plates](https://lukacslacko.github.io/exp_puzzle/files/end-marks.pdf)
+
 ## What a square exponent costs
 
 Write N for the **total** number of pieces. In each ideal family log₂ of the minimum grows as N² + O(N). The proofs use either k = N−2 interfaces or k = N−4 active cams. This distinction matters for finite counts. With a [different cam order](ORDER.md#squaring-the-total-piece-count), the two-profile design also gives **Θ(2^(N²))** literally, with more than 2^(N²) single-piece moves for each N ≥ 13.
@@ -61,7 +69,7 @@ Each ZIP includes the required STLs, assembly instructions and move lists for tw
 |Design and proof|Shapes including stand|n=3|n=5|n=8|Model|Files|
 |---|---:|---:|---:|---:|---|---|
 |[Crossed plates](CROSS.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/cross.zip)|
-|[Five sections](CROSS.md)|2|53|905|58,247|[Select 5 sections](https://lukacslacko.github.io/exp_puzzle/#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/five.zip)|
+|[Five sections](CROSS.md)|2|53|905|58,247|[Select 5 sections](https://lukacslacko.github.io/exp_puzzle/?m=5#motion)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/five.zip)|
 |[Offset stack](MONO.md)|1|20|90|509|[Play](https://lukacslacko.github.io/exp_puzzle/mono.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/mono.zip)|
 |[Two-centre fan](FAN.md)|2|21|113|1,003|[Play](https://lukacslacko.github.io/exp_puzzle/fan.html)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/fan.zip)|
 |[Cantilever staircase](STAIR.md)|3|21|113|1,003|[Build in 12 blocks](https://lukacslacko.github.io/exp_puzzle/stair.html#blocks)|[ZIP](https://lukacslacko.github.io/exp_puzzle/files/stair.zip)|
