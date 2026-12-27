@@ -43,19 +43,31 @@
 <noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
 </section>
 <section id="marks" class="split">
-<div>
+<div class="procedure">
 <div class="kicker">End marks</div>
-<h2>Which plate moves next?</h2>
-<p>Read each tick over the stripe on the stand. Look at two neighbouring sides to see all the plates. If a plate twists, check the same tick at the opposite end too.</p>
+<h2>Selecting the next plate</h2>
+<p>Plate 1 is the bottom plate. Read odd-numbered plates on one side of the stand and even-numbered plates on the adjacent side.</p>
+<p>In the <b>upper row</b>, the tick directly above the stand stripe indicates the plate’s position. Count from the tall plus (+) at tick 0 to the large dot (●) at tick 3 or 5.</p>
+<p>The triangle (▼) is halfway between ticks 0 and 1. The small dot below it applies to the entire interval in both directions.</p>
+<h3>Select the starting plate</h3>
+<p>Use this table before each move. The target is the mark to align with the stripe.</p>
+<table><thead><tr><th scope="col">Goal</th><th scope="col">Starting plate</th><th scope="col">Target mark</th></tr></thead>
+<tbody><tr><th scope="row">Open</th><td>Top plate</td><td>Large dot</td></tr>
+<tr><th scope="row">Close</th><td>Highest plate whose plus is off the stripe</td><td>Tall plus</td></tr></tbody></table>
+<h3>Procedure for one move</h3>
 <ol>
-<li>To <b>open</b>, aim the top plate for its large dot and then out. To <b>close</b>, aim the highest plate still away from home for its tall plus.</li>
-<li>Look at the <b>small symbol in the next gap</b> toward that target. Match the dot or triangle on the upper edge of the plate below to its stand stripe.</li>
-<li>If it matches, move one gap toward the target or stop at the triangle if requested. Otherwise make the requested symbol your new target one plate down. Repeat. The bottom plate slides straight to its target.</li>
+<li>If you selected <b>plate 1</b>, slide it until its target mark aligns with the stripe. This completes the move.</li>
+<li>For any other plate, find the next tick toward the target. Read the small symbol in the <b>lower row</b> between the current tick and the next tick.</li>
+<li>The symbol specifies which mark to check on the plate <b>immediately below</b>. Match the small dot to the large dot, or the small triangle to the triangle on the upper edge.
+<ul>
+<li><b>If the mark is aligned,</b> slide the selected plate until the next tick aligns with its stripe. If the triangle is the target, stop there before tick 0.</li>
+<li><b>If the mark is off the stripe,</b> leave the selected plate in place. Select the plate below, use the required mark as its target and repeat from step 1.</li>
+</ul></li>
 </ol>
-<p class="small">The triangle counts only when requested. Pass it when going home. Start again at the top after each slide. To build from loose parts, <a href="#print">insert the plates first</a>.</p>
-<p><strong>After step 12, only plates 2 and 3 can move.</strong> Plate 2 has stopped at its triangle, so its groove still holds plate 1. <a href="./?step=12&amp;view=ends#motion">Compare the original</a>.</p>
-<div class="actions"><button id="example">Show step 12 in 3D ↑</button><button id="read-example">Try step 12</button></div>
+<p>To remove the top plate, continue the slide as its large dot crosses the stripe. Assembly is complete when every tall plus aligns with its stand stripe.</p>
+<p class="small">If a plate twists, check the same tick at the opposite end. For loose parts, follow the <a href="#print">insertion instructions</a> first.</p>
 </div>
+<div class="reader-column">
 <div class="end-card" id="reader">
 <div class="row">
 <div class="mark-goal" role="group" aria-label="Choose a goal for the current position">
@@ -64,18 +76,18 @@
 <button id="undo-slide">Undo</button>
 </div>
 <div id="end-views"></div>
-<div class="small">Rings mark the gaps to read. The arrow shows which way to slide in these two views.</div>
+<div class="small">The dashed lines extend the stand stripes. Circles identify the small symbols to check. The arrow shows the direction of travel.</div>
 <div aria-live="polite" aria-atomic="true">
 <p id="mark-action"></p>
 <div id="why-slide"></div>
 </div>
-<div class="small" id="options-label">Try any slide. The first follows the rule.</div>
+<div class="small" id="options-label">Select a move. The recommended move is listed first.</div>
 <div id="slides" role="group" aria-labelledby="options-label"></div>
 <div id="left-counts" class="small">Steps left <b id="open-left"></b> to open · <b id="close-left"></b> to close</div>
 <details id="position-entry">
 <summary>Enter your position <span id="current-stops">3T10</span></summary>
 <form id="read-position">
-<p id="input-help" class="small">Type one tick per plate, bottom first. Count from 0 at the plus toward the dot. Use T for the triangle and a dash for each removed plate.</p>
+<p id="input-help" class="small">Enter one position per plate, starting with plate 1. Count ticks from 0 at the tall plus toward the large dot. Use T for the triangle and a dash for each removed plate.</p>
 <div class="row">
 <label>Sections <select id="reader-m"><option>3</option><option>5</option></select></label>
 <label>Ticks <input id="position" type="text" aria-describedby="input-help input-error" maxlength="23" autocomplete="off" spellcheck="false" value="3T10"></label>
@@ -83,6 +95,15 @@
 </div>
 <div id="input-error" role="alert"></div>
 </form></details>
+</div>
+<div class="move-example">
+<h3>Worked example after step 12</h3>
+<p>For four plates with three sections, the positions from bottom to top are <b>3, T, 1, 0</b>. T denotes the triangle.</p>
+<p><b>To open,</b> start with plate 4. Its small dot requires the large dot on plate 3 to be aligned. Plate 3 is at tick 1, so check the small triangle between ticks 1 and 2. Plate 2 is already at the triangle. <b>Slide plate 3 to tick 2.</b></p>
+<p><b>To close,</b> skip plate 4 because it is already at tick 0. The small dots on plates 3 and 2 each require the large dot on the plate below. Only plate 1 has its large dot aligned. <b>Slide plate 2 to tick 1.</b></p>
+<p class="small">At the triangle, the groove in plate 2 prevents plate 1 from moving. <a href="./?step=12&amp;view=ends#motion">Compare the original plate</a>.</p>
+<div class="actions"><button id="example">Show step 12 in 3D ↑</button><button id="read-example">Load step 12</button></div>
+</div>
 </div>
 </section>
 <section id="print" class="split">

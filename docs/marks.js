@@ -214,8 +214,8 @@ function setupReader(){
   };
   let p,m,opening,history;
   const encode=()=>p.map(x=>x===.5?'T':isFinite(x)?x:'-').join('');
-  const mark=x=>x===0?'＋':x===m?'●':x===.5?'▼':x;
-  const name=x=>x===0?'the plus':x===m?'the dot':x===.5?'the triangle':'tick '+x;
+  const position=x=>x===.5?'the triangle':'tick '+x;
+  const name=x=>x===0?'the tall plus':x===m?'the large dot':x===.5?'the triangle':'tick '+x;
   function draw(before){
     const hint=readMarks(p,m,opening),moves=availableSlides(p,m,opening);
     endViews(p,m,hint,before);
@@ -225,7 +225,6 @@ function setupReader(){
     $('input-error').textContent='';
     $('position').value=encode();
     $('reader-m').value=m;
-    $('input-error').textContent='';
     $('current-stops').textContent=encode();
     const {open,close}=remaining(p,m);
     $('open-left').textContent=open.toLocaleString('en-US');
@@ -237,11 +236,35 @@ function setupReader(){
     else if(to===Infinity)action='Remove plate '+(i+1);
     else action=(isFinite(p[i])?'Slide':'Insert')+' plate '+(i+1)+' to '+name(to);
     $('mark-action').textContent=action;
-    let reason=trace.map(t=>(t.i+1)+' needs '+mark(t.need)+' on '+t.i+'.').join(' ');
-    if(trace.at(-1)?.ok)reason+=' Plate '+i+' matches.';
-    else if(i===0&&isFinite(p[0])&&to!==Infinity)reason+=' The bottom can slide straight there.';
-    else if(!trace.length&&i>=0)reason=to===Infinity?'The exit is clear.':'Feed the open mouth in first.';
-    $('why-slide').textContent=reason.trim();
+    const reason=$('why-slide');
+    reason.replaceChildren();
+    if(trace.length){
+      const table=document.createElement('table');
+      table.setAttribute('aria-label','Alignment checks for the selected move');
+      const row=table.createTHead().insertRow();
+      for(const title of ['To move','Required mark below','Aligned?']){
+        const cell=document.createElement('th');
+        cell.scope='col';
+        cell.textContent=title;
+        row.append(cell);
+      }
+      const body=table.createTBody();
+      for(const t of trace){
+        const check=body.insertRow();
+        const symbol=t.need===0?'Tall plus':t.need===.5?'Triangle':'Large dot';
+        check.insertCell().textContent='Plate '+(t.i+1);
+        check.insertCell().textContent=symbol+' on plate '+t.i;
+        check.insertCell().textContent=t.ok?'Yes':'No';
+      }
+      reason.append(table);
+    }
+    if(i===0&&isFinite(p[0])&&to!==Infinity){
+      reason.append('Plate 1 has no plate below it. Slide it directly to the target mark.');
+    }else if(to===Infinity){
+      reason.append('Continue sliding the top plate off the stand as its large dot crosses the stripe.');
+    }else if(i>=0&&!isFinite(p[i])){
+      reason.append('Insert the plate with the pin facing up and the open end of the groove first.');
+    }
     const buttons=$('slides');
     buttons.replaceChildren();
     if(i===-1)return;
@@ -249,9 +272,9 @@ function setupReader(){
     for(const move of moves.sort((a,b)=>Number(correct(b))-Number(correct(a)))){
       const button=document.createElement('button'),n=move.i+1;
       const insert=!isFinite(p[move.i]);
-      button.textContent=move.to===Infinity?'Remove '+n:(insert?'Insert ':'Plate ')+n+' to '+mark(move.to);
+      button.textContent=move.to===Infinity?'Remove plate '+n:(insert?'Insert plate ':'Plate ')+n+' to '+position(move.to);
       if(correct(move))button.className='primary';
-      button.setAttribute('aria-label',(correct(move)?'Recommended. ':'')+(move.to===Infinity?'Remove plate '+n:(insert?'Insert':'Slide')+' plate '+n+' to '+name(move.to)));
+      button.setAttribute('aria-label',(correct(move)?'Recommended. ':'')+button.textContent);
       button.onclick=()=>{
         const focused=button===document.activeElement;
         history.push(p);

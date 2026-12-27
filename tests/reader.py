@@ -43,16 +43,21 @@ def check(page,w):
         assert [int(page.text_content('#'+tag+'-left').replace(',','')) for tag in ['open','close']]==[opening,closing]
         fit()
     state('3010',39,12)
-    assert choices()==['Plate 3 to 2','Plate 1 to ＋','Plate 2 to 1']
+    assert choices()==['Plate 3 to tick 2','Plate 1 to tick 0','Plate 2 to tick 1']
+    assert page.locator('.move-example p b').first.inner_text()=='3, 0, 1, 0'
+    assert page.locator('#why-slide tbody td').all_text_contents()==[
+        'Plate 4','Large dot on plate 3','No','Plate 3','Tall plus on plate 2','Yes']
     page.locator('#slides button').nth(1).click()
     state('0010',40,13)
     # Plate 2 is already at plus. We may take the third plate's
     # step before restoring the bottom dot. Both orders cost 40.
-    assert choices()==['Plate 3 to 2','Plate 1 to ●']
+    assert choices()==['Plate 3 to tick 2','Plate 1 to tick 3']
     page.click('#undo-slide')
     state('3010',39,12)
     page.click('#read-close')
-    assert choices()[0]=='Plate 2 to 1'
+    assert page.locator('#why-slide tbody td').all_text_contents()==[
+        'Plate 3','Large dot on plate 2','No','Plate 2','Large dot on plate 1','Yes']
+    assert choices()[0]=='Plate 2 to tick 1'
     page.click('#slides .primary')
     state('3110',40,11)
     page.click('#reverse-here')
@@ -60,7 +65,7 @@ def check(page,w):
     assert 'plate 2 to station 1' in page.inner_text('#action')
     page.click('#read-current')
     state('3010',39,12)
-    assert choices()[0]=='Plate 2 to 1'
+    assert choices()[0]=='Plate 2 to tick 1'
     page.click('#position-entry summary')
     page.fill('#position','0310')
     page.click('#read-position button')
@@ -68,7 +73,7 @@ def check(page,w):
     page.select_option('#reader-m','5')
     page.fill('#position','5,0,1,0,1,0,1,0')
     page.click('#read-position button')
-    assert len(choices())==5 and choices()[0]=='Plate 5 to 2'
+    assert len(choices())==5 and choices()[0]=='Plate 5 to tick 2'
     assert page.text_content('#input-error')==''
     fit()
     page.locator('#reader').screenshot(path=f'work/branch-{w}.png')
@@ -85,7 +90,7 @@ def check(page,w):
     state('0000',51,0)
     assert page.text_content('#mark-action')=='All pluses aligned'
     page.click('#read-open')
-    assert choices()==['Plate 1 to ●']
+    assert choices()==['Plate 1 to tick 3']
     page.click('#example')
     page.wait_for_function('!!models&&at===12&&direction()===1')
     page.select_option('#m','5')

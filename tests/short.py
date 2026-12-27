@@ -87,13 +87,18 @@ def interactive(page,w):
     page.wait_for_function('typeof models!=="undefined"&&!!models',timeout=25000)
     assert page.evaluate('shortPlate&&forkStops.length===0')
     assert page.evaluate('state(at).p')==[3,.5,1,0]
-    assert page.locator('#slides button').all_text_contents()==['Plate 3 to 2','Plate 2 to 1']
+    assert page.locator('#slides button').all_text_contents()==['Plate 3 to tick 2','Plate 2 to tick 1']
+    assert page.locator('.move-example p b').first.inner_text()=='3, T, 1, 0'
+    assert page.locator('#why-slide tbody td').all_text_contents()==[
+        'Plate 4','Large dot on plate 3','No','Plate 3','Triangle on plate 2','Yes']
     assert page.text_content('#current-stops')=='3T10'
     assert 'Plate 2 goes back.'==page.text_content('#other-slides')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     for id in ('motion','marks','print'):
         page.locator('#'+id).screenshot(path=f'work/short-{id}-{w}.png')
     page.click('#read-close')
+    assert page.locator('#why-slide tbody td').all_text_contents()==[
+        'Plate 3','Large dot on plate 2','No','Plate 2','Large dot on plate 1','Yes']
     assert page.text_content('#mark-action')=='Slide plate 2 to tick 1'
     page.click('#position-entry summary')
     page.fill('#position','3010')
