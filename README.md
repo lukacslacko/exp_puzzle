@@ -2,7 +2,7 @@
 
 [Interactive models and downloads](https://lukacslacko.github.io/exp_puzzle/#designs) · [Print settings](PRINTING.md) · [Prior art](REFERENCES.md) · [MIT](LICENSE)
 
-How many steps does it take to separate a stack of rigid pieces? Count one continuous motion of a single piece as one step, however often it turns or changes direction. Play the path backwards to assemble. Each printable design has one local degree of freedom in its ideal assembled pose. The proofs concern exact fits. The STLs add clearance.
+How many steps does it take to separate a stack of rigid pieces? Count one continuous motion of a single piece as one step, however often it turns or changes direction. Play the path backwards to assemble. Each printable design has one local degree of freedom in its ideal assembled pose. The STLs add clearance. Some designs also have step bounds with clearance.
 
 ## Reading the crossed plates
 
@@ -11,6 +11,8 @@ The tall pluses align over the stand when assembled. Aim the top plate for its l
 [![Four plates at the first three-way choice. The small plus on plate 3 agrees with the plus on plate 2.](docs/img/cross-choice.png)](https://lukacslacko.github.io/exp_puzzle/#marks)
 
 [Three sections](https://lukacslacko.github.io/exp_puzzle/files/cross.zip) · [Five sections](https://lukacslacko.github.io/exp_puzzle/files/five.zip) · [Labels for unmarked plates](https://lukacslacko.github.io/exp_puzzle/files/end-marks.pdf)
+
+The [proof allowing tilt](CROSS-PLAY.md) covers two to six marked plates at the specified design clearances, with a fixed stand. The [position reader](https://lukacslacko.github.io/exp_puzzle/#reader) was checked against shortest-path searches for 625,094 ideal tick positions. Physical copies have yet to be tested.
 
 ## What a square exponent costs
 
@@ -147,6 +149,7 @@ python -m puzzle.identical_pack
 python -m puzzle.packs
 python tests/check_files.py
 python tests/play.py
+python tests/cross_play.py
 python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```

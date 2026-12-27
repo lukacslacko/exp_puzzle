@@ -88,7 +88,7 @@ Let R(k) be the cost of a return from all positive until plate k first reaches h
 
 Here F starts all at home. The first open interval requires a positive prefix for the first time. At each subsequent gate we simply execute the required return or its reverse. This attains the lower bound. Continue the last stroke straight out, leaving the other plates positive and ready for removal in one step each. The total is F(n)+n−1. For m=3 it is **2^(n+2) − 2n − 5**. For m=5 it grows as 4^n. Compared with n moving plates the total piece count is n+1.
 
-The zero-clearance argument is separate from tests of the STL. The latter certify neither tolerances nor absence of off-axis shortcuts.
+The [proof with clearance](CROSS-PLAY.md) gives the same minima for two to six plates using the marked CAD dimensions, including free rotation and a fixed stand. It uses a separate calculation. Slicing alone cannot establish what happens with real manufacturing errors.
 
 ## Reproduce
 
