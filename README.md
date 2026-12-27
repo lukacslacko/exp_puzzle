@@ -6,7 +6,7 @@ How many steps does it take to separate a stack of rigid pieces? Count one conti
 
 ## Reading the crossed plates
 
-The tall pluses align over the stand when assembled. Aim the top plate for its large dot to open, or the highest plate away from home for its plus to close. The small symbol in the next gap shows which mark to line up one plate below. [Read the rule](CROSS.md#how-to-read-the-ends) or [try a three-way choice at step 12](https://lukacslacko.github.io/exp_puzzle/?n=4&m=3&step=12#motion).
+The tall pluses align over the stand when assembled. Aim the top plate for its large dot to open, or the highest plate away from home for its plus to close. The small symbol in the next gap shows which mark to line up one plate below. [Enter your own tick positions](https://lukacslacko.github.io/exp_puzzle/#reader), [read the rule](CROSS.md#how-to-read-the-ends) or [try a three-way choice at step 12](https://lukacslacko.github.io/exp_puzzle/?n=4&m=3&step=12#motion).
 
 [![Four plates at the first three-way choice. The small plus on plate 3 agrees with the plus on plate 2.](docs/img/cross-choice.png)](https://lukacslacko.github.io/exp_puzzle/#marks)
 
@@ -126,6 +126,7 @@ python -m pip install -r requirements.txt
 python -m puzzle.moves
 python -m puzzle.cross
 python -m puzzle.check
+python -m puzzle.labels
 python -m puzzle.fit
 python -m puzzle.mono
 python -m puzzle.fan
@@ -150,6 +151,6 @@ python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/order.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/marks.py`, `python tests/reader.py` and `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/order.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the first pair of views. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- order`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the crossed plates. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- order`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

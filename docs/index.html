@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exponential puzzles · Crossed plates</title>
 <meta name="description" content="Print a mechanical puzzle with one repeated plate. Explore the hidden tracks, play the shortest solution and check the step count.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="marks.css">
 </head><body>
 <header><a href="./"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path d="M1 24H26V17H4V10H26V1" fill="none" stroke="#086762" stroke-width="4"/><circle cx="4" cy="24" r="3" fill="#ef6a38"/></svg>Exponential puzzles</a>
 <nav><a href="#designs">All designs</a><a href="#motion">Solution</a><a href="#print">Print files</a><a href="order.html">Beyond factorial</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
@@ -49,6 +49,7 @@
 <select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
 <div id="cue"><span id="dot"></span><span id="action"></span></div>
 <div id="tracks"></div>
+<div class="row read-tools"><button id="reverse-here">Reverse here</button><button id="read-current">Read these marks ↓</button></div>
 <div class="small">Plate 1 sits on the stand. Each step moves a single plate. Choose Assemble to start with the pieces apart.</div>
 </div></div>
 <noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
@@ -64,10 +65,37 @@
 <li>If it matches, cross one gap. Otherwise make the requested symbol your new target one plate down. Repeat. The bottom plate slides straight to its target.</li>
 </ol>
 <p class="small">Start again at the top after each slide. To build from loose parts, <a href="#print">insert the plates first</a>.</p>
+<p><strong>After step 12, three plates can move.</strong> Plate 3 advances, plate 2 reverses the last step and plate 1 takes a detour.</p>
+<div class="actions"><button id="example">Show step 12 in 3D ↑</button><button id="read-example">Try step 12</button></div>
 </div>
-<figure><img loading="lazy" src="img/cross-choice.png" width="1300" height="990" alt="Four plates at stations 3, 0, 1 and 0. The small plus ahead of plate 3 matches the large plus centred on plate 2.">
-<figcaption><strong>After step 12, three plates can move.</strong> To open, slide plate 3 one tick. To close, return plate 2 to tick 1. Moving plate 1 is a detour in either direction.</figcaption>
-<p><button id="example">Show step 12 in 3D ↑</button></p></figure>
+<div class="end-card" id="reader">
+<div class="row">
+<div class="mark-goal" role="group" aria-label="Choose a goal for the current position">
+<button id="read-open" aria-pressed="true">Open</button><button id="read-close" aria-pressed="false">Close</button>
+</div>
+<button id="undo-slide">Undo</button>
+</div>
+<div id="end-views"></div>
+<div class="small">Rings mark the gaps to read. The arrow shows which way to slide in these two views.</div>
+<div aria-live="polite" aria-atomic="true">
+<p id="mark-action"></p>
+<div id="why-slide"></div>
+</div>
+<div class="small" id="options-label">Try any slide. The first follows the rule.</div>
+<div id="slides" role="group" aria-labelledby="options-label"></div>
+<div id="left-counts" class="small">Steps left <b id="open-left"></b> to open · <b id="close-left"></b> to close</div>
+<details id="position-entry">
+<summary>Enter your position <span id="current-stops">3010</span></summary>
+<form id="read-position">
+<p id="input-help" class="small">Type one tick per plate, bottom first. Count from 0 at the plus toward the dot. Use a dash for each removed plate.</p>
+<div class="row">
+<label>Sections <select id="reader-m"><option>3</option><option>5</option></select></label>
+<label>Ticks <input id="position" type="text" aria-describedby="input-help input-error" maxlength="23" autocomplete="off" spellcheck="false" value="3010"></label>
+<button type="submit">Set</button>
+</div>
+<div id="input-error" role="alert"></div>
+</form></details>
+</div>
 </section>
 <section class="split" id="print"><div>
 <div class="kicker">02 &nbsp; / &nbsp; Print files</div>

@@ -69,7 +69,7 @@ Print settings at https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.m
         text=text.replace('](docs/files/','](')
         import re
         root='https://github.com/lukacslacko/exp_puzzle/blob/main/'
-        text=re.sub(r'\]\(((?:[A-Z]+\.md|puzzle/|docs/img/)[^)]*)\)',r']('+root+r'\1)',text)
+        text=re.sub(r'\]\(((?:[A-Z]+\.md|puzzle/|tests/|docs/img/)[^)]*)\)',r']('+root+r'\1)',text)
         if name in ('cross','five'):
             add('end-marks.pdf',(parts/'end-marks.pdf').read_bytes())
             lines=text.splitlines()

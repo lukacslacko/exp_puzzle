@@ -143,7 +143,8 @@ function render(){
     const what=noun+' '+(i+1);
     const insert=backwards&&current.t===Infinity;
     const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target+(multi?' ('+bandOffset(i,target)+' mm)':'');
-    $('action').textContent=(f?'In motion · ':'Next · ')+text;
+    const tick=marked&&Number.isFinite(target)?(target===0?' (+)':target===m?' (●)':''):'';
+    $('action').textContent=(f?'In motion · ':'Next · ')+text+tick;
   }
 }
 function go(value){sign=0;at=value;render();}
@@ -241,6 +242,7 @@ if(marked){
   const url=new URLSearchParams(location.search);
   if([3,5].includes(+url.get('m')))$('m').value=+url.get('m');
   if(/^[2-8]$/.test(url.get('n')))$('n').value=url.get('n');
+  setupReader();
   $('example').onclick=example;
   init();
   if(/^\d+$/.test(url.get('step')))go(Math.min(steps.length-1,+url.get('step')));
