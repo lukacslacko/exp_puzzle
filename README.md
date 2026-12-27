@@ -156,6 +156,7 @@ python -m puzzle.identical
 python -m puzzle.identical_pack
 python -m puzzle.packs
 python tests/check_files.py
+python tests/end_faces.py
 python tests/play.py
 python tests/cross_play.py
 python tests/single_slide.py
