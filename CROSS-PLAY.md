@@ -1,6 +1,6 @@
 # Can a tilted plate skip a turn?
 
-For **two through six marked plateh₀*, the answer in the rigid model is **no** in the sense of the minimum total step count. The [print designs](puzzle/cross.py) include 0.2 mm of guide allowance and 0.4 mm on each side of the pin. Start in the specified centred home position, hold the stand fixed, and allow arbitrary translations and rotations of one piece per step. The exact dimensions before STL rounding give the following minima.
+With **two through six marked plates**, tilting cannot reduce the minimum number of steps in the rigid model. The [print designs](puzzle/cross.py) include 0.2 mm of guide allowance and 0.4 mm on each side of the pin. Start in the specified centred home position, hold the stand fixed, and allow arbitrary translations and rotations of one piece per step. The exact dimensions before STL rounding give the following minima.
 
 |Moving plates|Three sections|Five sections|
 |---:|---:|---:|
@@ -19,6 +19,8 @@ There are two different positions to track. One is a plate's displacement along 
 In the four-plate example below, a pin has to cross more than 4.97 mm of one gate. While staying inside that gate it can change this coordinate by less than 0.57 mm if the upper plate stays put. Thus some motion of the upper plate is necessary inside the gate. During that motion its lower neighbour must be at the requested end. The same comparison, with different numbers, works up and down these stacks.
 
 ![The middle crossing needs 4.97 mm of progress, while moving the lower pin alone can contribute at most 0.57 mm there](docs/img/cross-play.svg)
+
+The diagram uses separate horizontal and vertical scales. The two comparison bars share the horizontal scale.
 
 The rest gives a proof and a [rational arithmetic check](tests/cross_play.py). The constants in the checker are proposed bounds. Each is improved strictly from contact constraints, so a first departure is impossible. No external bound on the allowed rotation is assumed.
 
