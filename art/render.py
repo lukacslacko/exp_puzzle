@@ -103,6 +103,27 @@ def cross():
     shot('pair',1280,950,142,(120,-160,224),(0,0,5))
 
 
+def short_return():
+    start()
+    ink(part('cross-stand',palette[0],(0,0,-7),(0,0,0),bevel=.13),base=True)
+    for i,q in enumerate([3,.5,1,0]):
+        d = math.radians(i*90)
+        pos = ((6*q-9)*round(math.cos(d)),(6*q-9)*round(math.sin(d)),8*(i+1)-7.25)
+        ink(part('short-3-plate',palette[i+1],pos,(0,-90,i*90),bevel=.12),dark=i in (1,2,3))
+    shot('short-choice',1300,990,147,(149,-230,61),(0,0,7))
+    start()
+    for i,prefix in enumerate(['cross','short-3']):
+        o=part(prefix+'-plate',palette[1+2*i],(0,(-1 if i else 1)*22,-6),
+               (0,90,90),bevel=.15)
+        ink(o,dark=bool(i))
+        # Give the square-walled tracks readable contrast at a high angle.
+        o.data.materials.append(material('085662' if not i else 'c54d28'))
+        for face in o.data.polygons:
+            if abs(face.center[0]-4.4)<.001 and face.normal[0]<-.99:
+                face.material_index=2
+    shot('short-tracks',1200,1190,102,(0,-59,356),(0,0,-4))
+
+
 def fan():
     for gap,count,name in [(0,5,'fan'),(23,3,'open')]:
         start()
@@ -303,7 +324,9 @@ def orders():
 
 if __name__ == '__main__':
     import sys
-    if 'order' in sys.argv:
+    if 'short' in sys.argv:
+        short_return()
+    elif 'order' in sys.argv:
         orders()
     elif 'bar-sample' in sys.argv:
         bar_sample()

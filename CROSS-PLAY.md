@@ -142,6 +142,10 @@ Between the first two visits there is an instant with uᵢ = 0 and v′ within �
 
 Consequently each traversal of plate k costs m moves of that plate and m−1 disjoint end-to-end traversals of the prefix ending at k−1. No lower step is charged to two of these traversals, since the chosen interior upper moves separate them. For a first ascent from nominal home there is also a first ascent of the prefix, separated by the first full gate's upper move. For k = 1 an end change costs at least one move. This proves [the same recurrence](CROSS.md#counting-steps-without-assuming-detents) up to the top's first arrival at a. All n−1 other pieces still need a move to escape. The centred path attains the bound with the given clearances.
 
+## Short-return plates
+
+The [short variant](SHORT.md) shares the same rails, pins, pitch and outer limits. The odd gates now request −a+3 rather than −a. A sample in such a gate gives |uᵢ+a−3| ≤ Bᵢ. Thus the low condition is now uᵢ ≤ −a+3+Bᵢ. The checker also verifies Bᵢ < a−3. The two projected positions compared within a single gate still differ along the second axis by at most 2εᵢ. For i+1 below the top, the reach comparison becomes Kᵢ+Bᵢ₊₁ < 3, since that plate can turn around 3 mm closer to station 1. For the top keep 6. This certifies the same minimum counts for two to four plates with the short grooves. The assertion about exactly two choices at a turn concerns exact fits.
+
 ## Reproduce
 
 Run `python tests/cross_play.py` from the repository root. The columns are minima over the interfaces of 3.5 minus the full-section height error, 3−εᵢ−Gᵢ and 6−Kᵢ−Bᵢ₊₁, in mm. They are slacks in separate proof inequalities. They cannot be used as extra printable clearance. The smallest values for six plates and five sections are 0.2916, 0.3526 and 0.3568 mm, rounded. The proof makes no claim about taller stacks with play.

@@ -1,4 +1,6 @@
 'use strict';
+const shortPlate=document.body.dataset.puzzle==='short';
+const returnTick=shortPlate ? .5 : 0;
 // The mesh contains the recesses. A contrasting rub of paint fills them
 // almost flush so the ticks remain visible from the side at small sizes.
 function inkEnds(mesh, w, stand){
@@ -41,8 +43,9 @@ function readMarks(p,m,opening){
   if(i<0)return {i:-1,trace};
   if(opening&&p[i]===m)return {i,to:Infinity,trace};
   while(i>0){
-    const next=p[i]+(goal===m?1:-1);
-    const gap=Math.min(p[i],next),need=gap%2===0?m:0;
+    const gap=goal>p[i]?Math.floor(p[i]):Math.ceil(p[i])-1;
+    const next=goal>p[i]?Math.min(goal,gap+1):Math.max(goal,gap);
+    const need=gap%2===0?m:returnTick;
     const ok=p[i-1]===need;
     trace.push({i,goal,gap,need,ok});
     if(ok)return {i,to:opening&&i===k-1&&next===m?Infinity:next,trace};
@@ -56,12 +59,14 @@ function readMarks(p,m,opening){
 function availableSlides(p,m,opening){
   const moves=[],k=placed(p);
   for(let i=0;i<k;i++){
-    if(p[i+1]===m)continue;
+    const above=i+1<k?p[i+1]:0;
+    if(above===m||!Number.isInteger(above))continue;
+    const limit=above?returnTick:0;
     for(const d of [-1,1]){
-      const next=p[i]+d;
-      if(next<0||next>m)continue;
-      if(i&&p[i-1]!== (Math.min(p[i],next)%2===0?m:0))continue;
-      let to=i?next:d<0?0:m;
+      if(d<0?p[i]===limit:p[i]===m)continue;
+      const gap=d>0?Math.floor(p[i]):Math.ceil(p[i])-1;
+      if(i&&p[i-1]!== (gap%2===0?m:returnTick))continue;
+      let to=i?(d<0?Math.max(limit,gap):gap+1):d<0?limit:m;
       if(i===k-1&&to===m&&opening)to=Infinity;
       moves.push({i,to});
     }
@@ -73,23 +78,23 @@ function availableSlides(p,m,opening){
 }
 
 // Minimum remaining strokes in each direction, including loose plates.
-// At each prefix, plus and dot only target the highest plate. home targets
+// At each prefix, low and dot only target the highest plate. home targets
 // the whole prefix. repeat is a return starting with every plate at dot.
 function remaining(p,m){
   const k=placed(p);
-  let plus=0,dot=0,home=0,repeat=0,all=0;
+  let low=0,dot=0,home=0,repeat=0,all=0;
   for(let i=0;i<p.length;i++){
     if(i<k){
-      function reach(gaps){
-        if(!gaps)return 0;
+      function reach(target){
+        if(p[i]===target)return 0;
         if(!i)return 1;
+        const gaps=Math.ceil(Math.max(p[i],target))-Math.floor(Math.min(p[i],target));
         if(gaps%2)return gaps+dot+(gaps-1)*repeat;
-        // The first gate needs a plus, then a dot. A plus already
-        // in place can have arbitrary stations underneath it.
-        return gaps+plus+(p[i-1]===0?dot:repeat)+(gaps-2)*repeat;
+        // A low stop already in place can have different plates below.
+        return gaps+low+(p[i-1]===returnTick?dot:repeat)+(gaps-2)*repeat;
       }
-      [plus,dot]=[reach(p[i]),reach(m-p[i])];
-      if(p[i]!==0)home=all+plus;
+      if(p[i]!==0)home=all+reach(0);
+      [low,dot]=[reach(returnTick),reach(m)];
     }
     repeat=i?m+(m-1)*repeat:1;
     all+=repeat;
@@ -134,13 +139,16 @@ function endViews(p,m,decision,previous,output=$('end-views')){
     const plus=flip*a;
     svg+=rect(plus-.8,0,1.6,15.55,inkColor)+rect(plus-2.7,3.5,5.4,1.6,inkColor);
     svg+=dot(-plus,4.3,2.5,inkColor);
+    if(shortPlate)svg+='<path d="M-1.5 0H1.5L.25 2.9H-.25Z" transform="translate('+flip*(a-3)+' 0)" fill="'+inkColor+'"/>';
     for(let j=1;j<=m;j++){
       const x=flip*(a-j*6),mid=x+flip*3;
       svg+=rect(x-.55,0,1.1,3.5,inkColor)+rect(x-.55,12.35,1.1,3.2,inkColor);
       const ask=decision.trace.some(t=>t.i===i&&t.gap===j-1);
       if(ask)svg+='<circle cx="'+mid+'" cy="9.55" r="2.88" fill="#fff" stroke="#142d34" stroke-width=".38"/>';
       const c=ask?'#112a32':inkColor;
-      svg+=j%2?dot(mid,9.55,1.8,c):rect(mid-1.95,8.95,3.9,1.2,c)+rect(mid-.6,7.6,1.2,3.9,c);
+      if(j%2)svg+=dot(mid,9.55,1.8,c);
+      else if(shortPlate)svg+='<path d="M-2 7.9H2L.25 11.3H-.25Z" transform="translate('+mid+' 0)" fill="'+c+'"/>';
+      else svg+=rect(mid-1.95,8.95,3.9,1.2,c)+rect(mid-.6,7.6,1.2,3.9,c);
     }
     if(on){
       const d=flip*Math.sign(decision.to-q);
@@ -166,6 +174,7 @@ function findForks(){
     if(!p.every(Number.isFinite))break;
     if(movable(p,m).length===3)forkStops.push(t);
   }
+  if(!$('next-fork'))return;
   $('next-fork').hidden=!forkStops.length;
   $('next-fork').title='Jump between the '+forkStops.length.toLocaleString('en-US')+' stops with three movable plates';
 }
@@ -179,6 +188,9 @@ function showEnds(enabled){
 }
 function markPlayback(p,index,backwards){
   const current=backwards?Math.ceil(at):index;
+  const target=shortPlate?'./':'short.html';
+  const mode=$('end-live').hidden?'':'&view=ends';
+  $('compare-plate').href=target+'?n='+n+'&m='+m+'&step='+current+mode+(direction()<0?'&goal=close':'')+'#motion';
   const q=state(current).p;
   if(!$('end-live').hidden)
     endViews(p,m,readMarks(q,m,!backwards),null,$('end-live'));
@@ -196,14 +208,14 @@ function markPlayback(p,index,backwards){
 }
 function setupReader(){
   $('end-view').onclick=()=>{showEnds($('end-live').hidden);render();};
-  $('next-fork').onclick=()=>{
+  if($('next-fork'))$('next-fork').onclick=()=>{
     const order=direction()>0?forkStops:forkStops.slice().reverse();
     go(order.find(t=>direction()*(t-at)>0)??order[0]);
   };
   let p,m,opening,history;
-  const encode=()=>p.map(x=>isFinite(x)?x:'-').join('');
-  const mark=x=>x===0?'＋':x===m?'●':x;
-  const name=x=>x===0?'the plus':x===m?'the dot':'tick '+x;
+  const encode=()=>p.map(x=>x===.5?'T':isFinite(x)?x:'-').join('');
+  const mark=x=>x===0?'＋':x===m?'●':x===.5?'▼':x;
+  const name=x=>x===0?'the plus':x===m?'the dot':x===.5?'the triangle':'tick '+x;
   function draw(before){
     const hint=readMarks(p,m,opening),moves=availableSlides(p,m,opening);
     endViews(p,m,hint,before);
@@ -262,7 +274,7 @@ function setupReader(){
     if(history.length){const old=p;p=history.pop();draw(old);}
   };
   $('read-example').onclick=()=>{
-    load([3,0,1,0],3,true);
+    load([3,returnTick,1,0],3,true);
     $('reader').scrollIntoView({block:'center'});
   };
   $('read-current').onclick=()=>{
@@ -277,17 +289,21 @@ function setupReader(){
   };
   $('read-position').onsubmit=e=>{
     e.preventDefault();
-    const raw=$('position').value.replace(/[\s,]/g,''),sections=+$('reader-m').value;
-    const q=[...raw].map(c=>c==='-'?Infinity:+c);
+    const raw=$('position').value.toUpperCase().replace(/[\s,]/g,''),sections=+$('reader-m').value;
+    const q=[...raw].map(c=>c==='-'?Infinity:c==='T' ? .5 : +c);
     const err=$('input-error');
-    if(!/^\d*-*$/.test(raw)||q.length<2||q.length>8||q.some(v=>v!==Infinity&&v>sections)){
+    if(!(shortPlate?/^[0-9T]*-*$/:/^\d*-*$/).test(raw)||q.length<2||q.length>8||q.some(v=>v!==Infinity&&v>sections)){
       err.textContent='Use 2 to 8 ticks from 0 to '+sections+', with any dashes last.';return;
     }
-    const invalid=q.findIndex((v,i)=>i&&v===sections&&q[i-1]!==sections);
+    const invalid=q.findIndex((v,i)=>i&&(v===sections||v===.5)&&q[i-1]!==sections);
     if(invalid>=0){
-      err.textContent='A dot on plate '+(invalid+1)+' requires a dot on plate '+invalid+'. Check those ticks.';return;
+      err.textContent=(q[invalid]===.5?'A triangle':'A dot')+' on plate '+(invalid+1)+' requires a dot on plate '+invalid+'. Check those ticks.';return;
+    }
+    if(shortPlate){
+      const blocked=q.findIndex((v,i)=>i&&isFinite(v)&&v>0&&q[i-1]===0);
+      if(blocked>=0){err.textContent='Plate '+blocked+' must stop at or beyond the triangle. Check that tick.';return;}
     }
     load(q,sections,opening);
   };
-  load([3,0,1,0],3,true);
+  load([3,returnTick,1,0],3,true);
 }

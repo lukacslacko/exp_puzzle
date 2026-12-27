@@ -27,10 +27,10 @@ def distances(n,m,goal):
     return dist
 
 
-def schedules(page,n,m):
+def schedules(page,n,m,short=False):
     p = [0]*n
     path = [p.copy()]
-    for i,t in solution(n,m):
+    for i,t in solution(n,m,short):
         p[i] = None if t=='out' else t
         path.append(p.copy())
     multi = page.evaluate('''([path,m]) => {
@@ -57,6 +57,9 @@ def schedules(page,n,m):
       }
       return extra;
     }''',[path,m])
+    if short:
+        assert not multi
+        return len(path)-1,0
     if (n,m)==(4,3):
         assert multi==[12,13,26,27,33,34,40,41]
     b=m-1

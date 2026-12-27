@@ -11,7 +11,7 @@ def stops(m):
     return tuple(m if i % 2 == 0 else 0 for i in range(m))
 
 
-def solution(n, m=3):
+def solution(n, m=3, short=False):
     assert n >= 1 and m >= 3 and m % 2
     pos = [0] * n
     def take(i, target):
@@ -28,6 +28,11 @@ def solution(n, m=3):
             pos[i] += d
             yield (i, pos[i])
     for i, t in take(n - 1, m):
+        # All returns to zero during disassembly happen at an interior
+        # tick above. The shortened channels end those returns at 1/2.
+        if short and t==0:
+            assert i+1<n and 0<pos[i+1]<m and all(q==m for q in pos[:i])
+            t=.5
         yield (i, 'out' if i == n - 1 and t == m else t)
     for i in reversed(range(n - 1)):
         yield (i, 'out')

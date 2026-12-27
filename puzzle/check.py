@@ -5,7 +5,7 @@ faces. Testing each separately avoids a large union of coplanar faces.
 """
 import numpy as np
 from .solid import arrays, M, checked
-from .cross import Cross, MarkedCross
+from .cross import Cross, MarkedCross, ShortCross
 
 
 def check_sweep(mover, delta, fixed, name=''):
@@ -33,8 +33,11 @@ def cross_check(p):
     check_sweep(p.place(3,0), (-far,0,0), p.place(1,0), 'rails')
     # Adjacent pair. All horizontal and vertical legs, plus an open exit.
     for j in range(m):
-        check_sweep(p.place(1,0),(2*p.a,0,0),p.place(2,j),'crossbar')
-        q = m if j%2 == 0 else 0
+        start = p.return_mm if j else 0
+        check_sweep(p.place(1,start/6),(2*p.a-start,0,0),p.place(2,j),'crossbar')
+        if start:
+            assert (p.place(1,0) ^ p.place(2,j)).volume() > 1
+        q = m if j%2 == 0 else p.return_mm/6
         check_sweep(p.place(2,j),(0,6 if j+1 < m else far,0),p.place(1,q),'riser')
         for wrong in (m-q, m/2):
             assert (p.place(2,j+.5) ^ p.place(1,wrong)).volume() > 1
@@ -55,3 +58,4 @@ if __name__ == '__main__':
                 # at each end, even at the socket's widest point.
                 assert 5.5 - design.depth - (3.2 + design.fit) >= 1.49
             cross_check(design)
+            cross_check(ShortCross(m,fit,play))

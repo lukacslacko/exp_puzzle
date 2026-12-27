@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossed plates · Short return</title>
+<meta name="description" content="An alternate crossed plate stops 3 mm short of home. At each turn either advance one piece or undo the last move.">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="marks.css">
+</head><body data-puzzle="short">
+<header><a href="./"><svg width="30" height="27" viewBox="0 0 30 27" aria-hidden="true"><path d="M1 24H26V17H4V10H26V1" fill="none" stroke="#086762" stroke-width="4"/><circle cx="4" cy="24" r="3" fill="#ef6a38"/></svg>Exponential puzzles</a>
+<nav><a href="./#designs">All designs</a><a href="#motion">Solution</a><a href="#print">Print files</a><a href="./#motion">Original plates</a><a href="https://github.com/lukacslacko/exp_puzzle">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Crossed plates &nbsp; / &nbsp; 2 shapes</div>
+<h1>Short return</h1>
+<p>A 3 mm change to the groove removes the extra choices. At every change of plate before the first removal, you can advance or undo the last slide. Five plates still take <b>113 steps</b>.</p>
+<div class="actions"><a class="button primary" href="#motion">View the solution ↓</a><a href="#print">Print files ↓</a></div></div>
+<img src="img/short-choice.png" width="1300" height="990" alt="The green plate rests at its triangular notch, halfway from home to tick 1.">
+</section>
+<section id="motion">
+<div class="kicker">01 &nbsp; / &nbsp; Interactive model</div>
+<h2>Watch the triangle</h2>
+<p>Drag to rotate. The tall pluses line up over the stand when solved. The triangle is halfway from the plus to tick 1. <a href="#marks">Read the next move from the marks ↓</a></p>
+<div class="playground">
+<div class="viewer">
+<div class="stage"><div id="end-live" hidden></div><canvas id="model" aria-label="Rotatable puzzle assembly. Use the controls below or the step slider to follow the solution."></canvas></div>
+<div class="row tools small"><button id="end-view" aria-controls="end-live" aria-pressed="false">End views</button><label id="spread-tools"><input id="explode" type="checkbox"> Spread layers</label><span id="end-key" hidden>Rings mark the gaps to read</span><button id="reset">Reset view</button></div>
+</div>
+<div class="panel">
+<div class="row small"><label>Plates <select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><label>Sections <select id="m"><option>3</option><option>5</option></select></label></div>
+<div class="row"><label class="direction"><select aria-label="Playback direction" id="direction"><option value="1">Disassemble</option><option value="-1">Assemble</option></select></label><button id="export" title="Save the selected sequence as a spreadsheet-friendly file">Move list ↓ CSV</button></div>
+<div><span class="number" id="now">0</span><span class="step" id="total"></span></div>
+<input type="range" min="0" value="0" id="time" aria-label="Step">
+<div class="row controls">
+<button id="first" title="Start" aria-label="Start">|←</button><button id="prev" title="Previous step" aria-label="Previous step">←</button>
+<button id="play" class="primary">Play</button>
+<button id="next" title="Next step" aria-label="Next step">→</button><button id="last" title="End" aria-label="End">→|</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></div>
+<div id="cue"><span id="dot"></span><span id="action"></span></div>
+<div id="other-slides" class="small"></div>
+<div id="tracks"></div>
+<div class="row read-tools"><button id="reverse-here">Reverse here</button><button id="read-current">Read marks ↓</button></div>
+<div class="small">Plate 1 sits on the stand. Choose Assemble to start apart. Reverse here keeps the current position. <a id="compare-plate" href="./#motion">Compare the original at this step →</a></div>
+</div></div>
+<noscript>The interactive model requires JavaScript. The instructions, proof and files below work without it.</noscript>
+</section>
+<section id="marks" class="split">
+<div>
+<div class="kicker">End marks</div>
+<h2>Which plate moves next?</h2>
+<p>Read each tick over the stripe on the stand. Look at two neighbouring sides to see all the plates.</p>
+<ol>
+<li>To <b>open</b>, aim the top plate for its large dot and then out. To <b>close</b>, aim the highest plate still away from home for its tall plus.</li>
+<li>Look at the <b>small symbol in the next gap</b> toward that target. Match the dot or triangle on the upper edge of the plate below to its stand stripe.</li>
+<li>If it matches, move one gap toward the target or stop at the triangle if requested. Otherwise make the requested symbol your new target one plate down. Repeat. The bottom plate slides straight to its target.</li>
+</ol>
+<p class="small">The triangle counts only when requested. Pass it when going home. Start again at the top after each slide. To build from loose parts, <a href="#print">insert the plates first</a>.</p>
+<p><strong>After step 12, only plates 2 and 3 can move.</strong> Plate 2 has stopped at its triangle, so its groove still holds plate 1. <a href="./?step=12&amp;view=ends#motion">Compare the original</a>.</p>
+<div class="actions"><button id="example">Show step 12 in 3D ↑</button><button id="read-example">Try step 12</button></div>
+</div>
+<div class="end-card" id="reader">
+<div class="row">
+<div class="mark-goal" role="group" aria-label="Choose a goal for the current position">
+<button id="read-open" aria-pressed="true">Open</button><button id="read-close" aria-pressed="false">Close</button>
+</div>
+<button id="undo-slide">Undo</button>
+</div>
+<div id="end-views"></div>
+<div class="small">Rings mark the gaps to read. The arrow shows which way to slide in these two views.</div>
+<div aria-live="polite" aria-atomic="true">
+<p id="mark-action"></p>
+<div id="why-slide"></div>
+</div>
+<div class="small" id="options-label">Try any slide. The first follows the rule.</div>
+<div id="slides" role="group" aria-labelledby="options-label"></div>
+<div id="left-counts" class="small">Steps left <b id="open-left"></b> to open · <b id="close-left"></b> to close</div>
+<details id="position-entry">
+<summary>Enter your position <span id="current-stops">3T10</span></summary>
+<form id="read-position">
+<p id="input-help" class="small">Type one tick per plate, bottom first. Count from 0 at the plus toward the dot. Use T for the triangle and a dash for each removed plate.</p>
+<div class="row">
+<label>Sections <select id="reader-m"><option>3</option><option>5</option></select></label>
+<label>Ticks <input id="position" type="text" aria-describedby="input-help input-error" maxlength="23" autocomplete="off" spellcheck="false" value="3T10"></label>
+<button type="submit">Set</button>
+</div>
+<div id="input-error" role="alert"></div>
+</form></details>
+</div>
+</section>
+<section id="print" class="split">
+<div><div class="kicker">02 &nbsp; / &nbsp; Print files</div>
+<h2>Same stand, shorter groove</h2>
+<p>Print one stand and at least two identical short-return plates. Use the matching original stand if you have one. Keep all plates in a stack the same.</p>
+<table><thead><tr><th>Sections</th><th>Stand</th><th>Plate</th><th>Pack</th></tr></thead><tbody>
+<tr><td>3</td><td><a href="files/cross-stand.stl" download>81 mm</a></td><td><a href="files/short-3-plate.stl" download>STL</a></td><td><a href="files/short-3.zip" download>ZIP ↓</a></td></tr>
+<tr><td>5</td><td><a href="files/five-stand.stl" download>105 mm</a></td><td><a href="files/short-5-plate.stl" download>STL</a></td><td><a href="files/short-5.zip" download>ZIP ↓</a></td></tr>
+</tbody></table>
+<p>Insert each plate open end first with its pin up. Turn the next plate a quarter turn counterclockwise as seen from above. Centre the dots over the stand stripes. Continue the last insertion directly to the first tick past the dot.</p>
+<p class="small">Each ZIP includes the stand, plate, setup notes and move lists in both directions. Offline slicing passed. Physical prints remain untested.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/SHORT.md">Assembly and tolerances ↗</a>
+</div>
+<figure><img loading="lazy" src="img/short-tracks.png" width="1200" height="1190" alt="Comparison of two undersides. The left turn in the lower gold groove ends 3 mm closer to the centre.">
+<figcaption>Original above, short return below. The first long run keeps its full length. Each later return ends 3 mm early.</figcaption></figure>
+</section>
+<section id="proof" class="split">
+<div><div class="kicker">03 &nbsp; / &nbsp; Exact fit</div>
+<h2>Why only two choices?</h2>
+<p>A plate at the triangle is partway through its first gap. Its groove holds the plate below at the dot. The original plate returned all the way to the plus, freeing one more slide.</p>
+<p>With exact fits, the path has no branches before the first removal. Within a slide, one plate moves. At a turn, the previous and next plates can move. At home, only the bottom plate can start.</p>
+<a href="https://github.com/lukacslacko/exp_puzzle/blob/main/SHORT.md#the-whole-path">Read the proof ↗</a></div>
+<div class="tablebox"><table><thead><tr><th>Plates</th><th>3 sections</th><th>5 sections</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="small">Each return still crosses every gap. Counts include removing each plate. Actual clearances allow small extra motions.</p></div>
+</section>
+</main><footer><span>Original files under the <a href="https://github.com/lukacslacko/exp_puzzle/blob/main/LICENSE">MIT license</a></span><a href="https://github.com/lukacslacko/exp_puzzle">Source and checks ↗</a></footer>
+<script src="viewer.js"></script><script src="marks.js"></script><script src="motion.js"></script></body></html>

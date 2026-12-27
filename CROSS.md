@@ -50,6 +50,8 @@ At marked stops before removal, all the large dots on the stripe form a bottom b
 
 There is at most one such extra choice along the displayed shortest route. Each recursive return starts with all dots, moves through the interior ticks of its highest plate and ends with just that plate at zero. Its smaller recursive returns take place while the highest plate is at an interior tick. Inductively the order from the bottom is a block of dots, at most one zero, a block of interior ticks, then any untouched plates at home. Away from the route, more branches are possible. For example **3, 0, 1, 0, 1** allows a move of plate 1, 2, 3 or 5.
 
+For a version with just the two adjoining slides at every turn, try the [short-return plate](SHORT.md). It uses the same stand. [Compare the same position](https://lukacslacko.github.io/exp_puzzle/short.html?step=12&view=ends#motion).
+
 ## How often does a third choice appear?
 
 Use **Next 3-way stop** in the [player](https://lukacslacko.github.io/exp_puzzle/#motion). [End views](https://lukacslacko.github.io/exp_puzzle/?step=12&view=ends#motion) shows the two faces straight on. This table counts the stops before the first removal in the displayed shortest solution, including both ends of a gate if both allow a detour.

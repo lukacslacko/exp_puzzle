@@ -14,11 +14,11 @@ FAMILIES = {
 }
 
 
-def sheet(name,n,reverse,m=None):
+def sheet(name,n,reverse,m=None,short=False):
     if m is None:
         m=5 if name=='five' else 3
     fan=name=='fan'
-    moveset=mono.solution(n) if name=='mono' else moves.solution(n,m)
+    moveset=mono.solution(n) if name=='mono' else moves.solution(n,m,short)
     position=[0]*n
     records=[]
     for i,t in moveset:
@@ -32,7 +32,7 @@ def sheet(name,n,reverse,m=None):
     unit='degrees' if fan else 'mm'
     writer.writerow(['step','blade' if fan else 'plate','action','from_station','to_station','from_'+unit,'to_'+unit])
     def coord(t):
-        return t if t=='out' else (t*2-m)*(4 if fan else 3)
+        return t if t=='out' else f'{(t*2-m)*(4 if fan else 3):g}'
     for j,(i,a,b) in enumerate(records,1):
         action='insert' if a=='out' else 'remove' if b=='out' else 'rotate' if fan else 'slide'
         writer.writerow([j,i,action,a,b,coord(a),coord(b)])
@@ -85,6 +85,37 @@ Print settings at https://github.com/lukacslacko/exp_puzzle/blob/main/PRINTING.m
         print(name,len(archive.namelist()),'files')
 
 
+def short_return(m):
+    """The new moving plate takes the original stand of its size."""
+    parts=Path('docs/files')
+    stem=f'short-{m}'
+    stand='cross-stand.stl' if m==3 else 'five-stand.stl'
+    guide=Path('SHORT.md').read_text()
+    root='https://github.com/lukacslacko/exp_puzzle/blob/main/'
+    guide=guide.replace('](docs/img/','](https://lukacslacko.github.io/exp_puzzle/img/')
+    for link in ('CROSS.md','CROSS-PLAY.md','PRINTING.md','tests/','puzzle/'):
+        guide=guide.replace(']('+link,']('+root+link)
+    with ZipFile(parts/(stem+'.zip'),'w') as archive:
+        def add(key,content):
+            info=ZipInfo(stem+'/'+key,(2026,1,1,0,0,0))
+            info.external_attr=0o100644<<16
+            archive.writestr(info,content,compress_type=ZIP_DEFLATED)
+        add('START.txt',f"""Print one {stand} and at least two copies of {stem}-plate.stl.
+Keep the plates with triangle marks together. Read SHORT.md for the rule.
+This size has {m} sections. The triangle is station 0.5, the plus is 0,
+and the large dot is {m}. Number the plates from the bottom, starting at 1.
+All dimensions in mm. Sliced offline. No physical test yet.
+https://lukacslacko.github.io/exp_puzzle/short.html?m={m}#motion
+""")
+        add('LICENSE',Path('LICENSE').read_bytes())
+        add('SHORT.md',guide)
+        for file in (stand,stem+'-plate.stl'):
+            add(file,(parts/file).read_bytes())
+        for reverse,way in enumerate(('disassemble','assemble')):
+            for n in range(2,6):
+                add(f'moves/{n}-{way}.csv',sheet(stem,n,reverse,m,True))
+
+
 def open_frames(k):
     parts=Path('docs/files')
     stem=f'scale-{k}'
@@ -121,5 +152,7 @@ View the solution at https://lukacslacko.github.io/exp_puzzle/scale.html?k={k}#m
 if __name__=='__main__':
     for name in FAMILIES:
         bundle(name)
+    for m in (3,5):
+        short_return(m)
     for k in range(1,5):
         open_frames(k)

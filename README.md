@@ -14,6 +14,14 @@ The tall pluses align over the stand when assembled. Aim the top plate for its l
 
 The [proof allowing tilt](CROSS-PLAY.md) covers two to six marked plates at the specified design clearances, with a fixed stand. The [position reader](https://lukacslacko.github.io/exp_puzzle/#reader) was checked against shortest-path searches for 625,094 ideal tick positions. Physical copies have yet to be tested.
 
+## A stack with just two choices at each turn
+
+In the [short-return plate](SHORT.md) an interior return stops at a triangle 3 mm before home. It keeps the next lower plate pinned. At each switch before the first removal, only the previous and next plates can move in the exact model. The count and order of the moving plates stay the same. Reuse the matching stand.
+
+[Original at step 12](https://lukacslacko.github.io/exp_puzzle/?step=12&view=ends#motion) · [Short return at step 12](https://lukacslacko.github.io/exp_puzzle/short.html?step=12&view=ends#motion) · [3-section ZIP](https://lukacslacko.github.io/exp_puzzle/files/short-3.zip) · [5-section ZIP](https://lukacslacko.github.io/exp_puzzle/files/short-5.zip)
+
+[![Original plate above the new plate, with the shorter middle turn visible in the lower track](docs/img/short-tracks.png)](https://lukacslacko.github.io/exp_puzzle/short.html)
+
 ## What a square exponent costs
 
 Write N for the **total** number of pieces. In each ideal family log₂ of the minimum grows as N² + O(N). The proofs use either k = N−2 interfaces or k = N−4 active cams. This distinction matters for finite counts. With a [different cam order](ORDER.md#squaring-the-total-piece-count), the two-profile design also gives **Θ(2^(N²))** literally, with more than 2^(N²) single-piece moves for each N ≥ 13.
@@ -154,6 +162,6 @@ python tests/track_play.py
 python -m http.server 8751 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/marks.py`, `python tests/reader.py` and `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/order.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
+Open [the local viewer](http://127.0.0.1:8751/). In a second terminal, install Playwright and its Chromium shell, then run `python tests/marks.py`, `python tests/reader.py`, `python tests/short.py` and `python tests/site.py` followed by `python tests/clearance.py`, `python tests/stride.py`, `python tests/order.py`, `python tests/scale.py`, `python tests/bands.py`, `python tests/selector.py` and `python tests/directions.py`. The latter compares every browser schedule to the Python generator and exercises the CSV downloads. Optional [offline slicer check](tests/slice.py) uses the local Bambu Studio installation on macOS. No g-code, printer profiles or third-party assets are distributed.
 
-The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the crossed plates. Append `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- order`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.
+The [Blender script](art/render.py) renders the original CAD meshes. Run `blender -b --factory-startup -P art/render.py` for the crossed plates. Append `-- short`, `-- fan`, `-- mono` `-- stair`, `-- stride`, `-- order`, `-- bands`, `-- selector`, `-- identical` or `-- scale` for the others. Technical illustrations use a small edge bevel for light, excluded from all contact calculations.

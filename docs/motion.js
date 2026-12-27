@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const marked=!!$('marks');
+const shortened=marked&&shortPlate;
 const fan=document.body.dataset.puzzle==='fan';
 const mono=document.body.dataset.puzzle==='mono';
 const scaled=document.body.dataset.puzzle==='scale';
@@ -30,6 +31,14 @@ function schedule(n,m){
     if(p[i]!==m){move(i,m);out.pop();}
     p[i]=Infinity;out.push({i,t:Infinity,p:[...p]});
   }
+  if(shortened){
+    // On the opening path every slide back ends at the triangle.
+    // The untouched bottom-up prefix at home still starts on pluses.
+    for(const row of out){
+      if(row.t===0)row.t=.5;
+      row.p=row.p.map((v,i)=>v===0&&row.p[i+1]>0 ? .5 : v);
+    }
+  }
   return out;
 }
 function count(n,m){
@@ -55,7 +64,7 @@ function drawTracks(p){
     return [2.05*(x*Math.cos(a)+y*Math.sin(a)-32),2.05*(-y*Math.cos(a)+x*Math.sin(a)-12)];
   }
   let path='M10 90';
-  for(let i=0;i<m;i++)path+=' H'+(i%2?10:90)+' v-'+s;
+  for(let i=0;i<m;i++)path+=' H'+(i%2?10+(shortened?s/2:0):90)+' v-'+s;
   if(mono)path='M10 90 H90 V63.333 H10 V36.667 H63.333 V10';
   if(fan){
     path='M';
@@ -144,7 +153,7 @@ function render(){
     const what=noun+' '+(i+1);
     const insert=backwards&&current.t===Infinity;
     const text=target===Infinity?'remove '+what:(insert?'insert ':'')+what+' to station '+target+(multi?' ('+bandOffset(i,target)+' mm)':'');
-    const tick=marked&&Number.isFinite(target)?(target===0?' (+)':target===m?' (●)':''):'';
+    const tick=marked&&Number.isFinite(target)?(target===0?' (+)':target===m?' (●)':target===.5?' (▼)':''):'';
     $('action').textContent=(f?'In motion · ':'Next · ')+text+tick;
   }
 }
@@ -201,7 +210,7 @@ async function init(){
       stl('files/fan-stand.stl',([x,y,z])=>[x-66,y-18,z-19]),
       stl('files/fan-blade.stl',([x,y,z])=>[x+3.09022845,54.44722215-y,-z])]):await Promise.all([
       stl('files/'+name+'-stand.stl',([x,y,z])=>[x-w,y-w,z-14]),
-      stl('files/'+name+'-plate.stl',([x,y,z])=>[l-z,y-w,x-19])]);
+      stl('files/'+(shortened?'short-'+m:name)+'-plate.stl',([x,y,z])=>[l-z,y-w,x-19])]);
     if(rev===version){
       models=marked?files.map((mesh,i)=>inkEnds(mesh,w,i===0)):files;
       render();
@@ -246,6 +255,7 @@ if(marked){
   if(/^[2-8]$/.test(url.get('n')))$('n').value=url.get('n');
   setupReader();
   if(url.get('view')==='ends')showEnds(true);
+  if(url.get('goal')==='close')$('direction').value=-1;
   $('example').onclick=example;
   init();
   if(/^\d+$/.test(url.get('step')))go(Math.min(steps.length-1,+url.get('step')));

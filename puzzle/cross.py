@@ -55,12 +55,14 @@ class Cross:
         high = self.sockets(block((-l,l),(-w,w),(-6-h,0))).rotate((0,0,90))
         return low + high
 
+    return_mm = 0
+
     @property
     def path(self):
         a = self.a
         pts = [(a,a)]
         for j in range(self.m):
-            y = a if j%2 else -a
+            y = a-self.return_mm if j%2 else -a
             pts.extend([(a-6*j,y), (a-6*(j+1),y)])
         return pts + [(-self.length-2,-a)]
 
@@ -122,12 +124,19 @@ class MarkedCross(Cross):
 
         marks = rect(a,1.6,-1,h+1) + rect(a,5.4,3.5,5.1)
         marks += dot(-a,4.3,2.5)
+        if self.return_mm:
+            # Truncated points leave a printable flat at each tip.
+            t = a-self.return_mm
+            marks += CS([(t-1.5,-1),(t+1.5,-1),(t+1.5,0),
+                         (t+.25,2.9),(t-.25,2.9),(t-1.5,0)])
         for j in range(1,self.m+1):
             x = a-6*j
             marks += rect(x,1.1,-1,3.5) + rect(x,1.1,h-3.2,h+1)
             # Gate j-1 reads the pin immediately below.
             if j%2:
                 marks += dot(x+3,9.55,1.8)
+            elif self.return_mm:
+                marks += CS([(x+1,7.9),(x+5,7.9),(x+3.25,11.3),(x+2.75,11.3)])
             else:
                 marks += rect(x+3,3.9,8.95,10.15) + rect(x+3,1.2,7.6,11.5)
         return marks
@@ -139,6 +148,13 @@ class MarkedCross(Cross):
         return super().plate - cutter - cutter.mirror((0,1,0))
 
 
+class ShortCross(MarkedCross):
+    """Returning 3 mm short of home keeps the next lower pin captive."""
+    return_mm = 3
+
+
 if __name__ == '__main__':
     MarkedCross().export('cross')
     MarkedCross(5).export('five')
+    for m in (3,5):
+        write(ShortCross(m).plate,f'short-{m}-plate',(0,90,0))

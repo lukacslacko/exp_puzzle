@@ -6,6 +6,10 @@ A [16 mm rail sample](FIT.md) checks the two mating profiles. [Download the samp
 
 Start with the three-section crossed plates. Print one stand and two plates. A correct fit lets the lower plate traverse its full stroke freely at home. The upper one should advance only when the lower pin is at the correct end. If a part sticks, check for remaining support, first-layer expansion and rough faces before changing dimensions. Do not bend or lever the cantilevered parts.
 
+## Short returns
+
+The [triangle-marked plates](SHORT.md) use the matching stand in the table below. The three-section plate took 16.5 g and 50 min in the offline check, the five-section plate 26.5 g and 74 min. Use a single type of plate throughout a stack. Both profiles passed the same checks as the originals.
+
 ## Puzzles with a quadratic exponent
 
 * [Identical copies](IDENTICAL.md) use a 195 mm plate with a straight starter socket. Try the [5.7 g sample pair](https://lukacslacko.github.io/exp_puzzle/files/sample-bar.zip) before printing full copies.

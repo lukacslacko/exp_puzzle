@@ -10,7 +10,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from puzzle.cross import MarkedCross
+from puzzle.cross import MarkedCross, ShortCross
 from puzzle.moves import count
 
 
@@ -43,8 +43,9 @@ class Joint:
         return self.angle**2/2
 
 
-def check(m,n):
-    design=MarkedCross(m)
+def check(m,n,short=False):
+    design=(ShortCross if short else MarkedCross)(m)
+    inset=design.return_mm
     assert (design.fit,design.play,design.gap,design.pin,design.pitch,design.depth)==(.2,.4,.5,1.6,8,.6)
     a,l,r=map(F,(design.a,design.length,design.rail))
     assert (a,l,r)==(3*m,3*m+9,6*m+17)
@@ -126,7 +127,7 @@ def check(m,n):
         t=lo.angle+hi.angle
         assert t<1
         eps=2-pin*(1-t*t/2)/(1+t)
-        assert 0<eps<3 and y+eps<lo.A-a<a
+        assert 0<eps<3 and y+eps<lo.A-a<a-inset
         if i==n-1:
             assert x+eps<hi.A-a
         G=(lower[1]+hi.R[0,2]*lower[2]+hi.R[1,0]*eps)/(1-hi.diag)
@@ -135,7 +136,9 @@ def check(m,n):
         slack.append((F(7,2)-all_z,3-eps-G))
 
     B=[None]+[t[1] for t in tolerance[1:]]+[zero]
-    reaches=[6-tolerance[i][0]-B[i+1] for i in range(1,n)]
+    # In a short return the low end is 3 mm closer to station 1.
+    # The very top starts at the actual home end in either design.
+    reaches=[6-tolerance[i][0]-B[i+1]-(inset if i+1<n else 0) for i in range(1,n)]
     assert min(reaches)>0
     report=(min(x for x,y in slack),min(y for x,y in slack),min(reaches))
     assert all(isinstance(v,F) for v in report)
@@ -147,4 +150,10 @@ if __name__=='__main__':
     for m in (3,5):
         for n in range(2,7):
             margins=check(m,n)
+            print(f'{m:5} {n:7} {count(n,m):7}',*(f'{float(t):8.4f}' for t in margins))
+
+    print('Short returns')
+    for m in (3,5):
+        for n in range(2,5):
+            margins=check(m,n,short=True)
             print(f'{m:5} {n:7} {count(n,m):7}',*(f'{float(t):8.4f}' for t in margins))
